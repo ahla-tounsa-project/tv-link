@@ -12,7 +12,8 @@
 3. Choose **Get started / البدء** if shown.
 4. Open **Sign-in method / طريقة تسجيل الدخول**.
 5. Find **Anonymous / مجهول** and enable it, then save.
-6. Do not enable billing, Blaze, phone/SMS sign-in, or any paid add-on.
+6. In Authentication settings, check **Authorized domains / النطاقات المصرّح بها**. Add `ahla-tounsa-project.github.io` if it is not already listed; this is the GitHub Pages host for the dedicated TV LINK repository.
+7. Do not enable billing, Blaze, phone/SMS sign-in, or any paid add-on.
 
 ## Security boundary
 Anonymous Authentication gives each app installation a Firebase UID. It does not, by itself, authorize database access. Realtime Database remains locked until a reviewed ruleset is deliberately deployed.
