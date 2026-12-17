@@ -35,4 +35,8 @@ The first milestone is deliberately small:
 
 ## Development status
 
-Planning and repository setup. No device compatibility or end-to-end pairing test has been claimed yet.
+- Repository setup completed.
+- Lightweight Arabic-first TV and phone web interface prototypes committed under `web/`.
+- Phase-zero implementation notes are in `docs/PHASE-0.md`.
+- The phone controls are intentionally disabled until the dedicated backend and secure pairing flow are implemented.
+- No live QR pairing, realtime connection, APK build, or device compatibility test has been claimed yet.
