@@ -1,8 +1,17 @@
 // TV LINK phase-zero screen.
-// Firebase web configuration is stored separately in firebase-config.js.
-// Live pairing remains disabled until authentication and session rules are verified.
-"use strict";
+// Firebase client authentication is separate from database authorization.
+// Pairing and database access remain disabled until reviewed rules are deployed.
+import { ensureAnonymousAuthentication } from "./firebase-client.js";
+
 const message = document.getElementById("tv-message");
 if (message) {
-  message.textContent = "تم إعداد مشروع Firebase. نكملوا توا حماية الجلسات قبل تشغيل الربط.";
+  message.textContent = "نتثبتوا من هوية التلفزة...";
+  ensureAnonymousAuthentication()
+    .then(() => {
+      message.textContent = "هوية التلفزة جاهزة. ربط الهاتف مازال متوقف حتى نكملوا حماية الجلسات.";
+    })
+    .catch((error) => {
+      console.error("TV LINK authentication setup:", error);
+      message.textContent = "المصادقة ما تفعّلتش. يلزم تفعيل تسجيل الدخول المجهول في Firebase.";
+    });
 }
