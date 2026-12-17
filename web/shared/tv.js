@@ -1,6 +1,8 @@
-// TV LINK phase-zero screen. Live pairing will be added with the dedicated backend.
+// TV LINK phase-zero screen.
+// Firebase web configuration is stored separately in firebase-config.js.
+// Live pairing remains disabled until authentication and session rules are verified.
 "use strict";
 const message = document.getElementById("tv-message");
 if (message) {
-  message.textContent = "واجهة التلفزة جاهزة للتطوير. لم يتم إنشاء جلسة ربط أو الاتصال بخادم بعد.";
+  message.textContent = "تم إعداد مشروع Firebase. نكملوا توا حماية الجلسات قبل تشغيل الربط.";
 }
