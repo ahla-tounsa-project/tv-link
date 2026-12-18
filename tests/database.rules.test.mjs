@@ -91,7 +91,7 @@ test("TV can decline a phone request and accept a different phone", async () => 
   await expectSuccess("approved phone can send command", update(ref(nextPhone, `sessions/${sessionId}`), { command: { action: "start", seq: 1 } }));
 });
 
-test("expired sessions cannot be joined or commanded", async () => {
+test("expired pending sessions cannot be joined, but paired sessions remain active", async () => {
   const owner = env.authenticatedContext("tv-expired").database();
   const phone = env.authenticatedContext("phone-expired").database();
   await env.withSecurityRulesDisabled(async (context) => {
@@ -111,7 +111,7 @@ test("expired sessions cannot be joined or commanded", async () => {
   await assertFails(update(ref(owner, `sessions/${sessionId}`), {
     status: "paired", controllerUid: "phone-expired", pendingControllerUid: null
   }));
-  await assertFails(update(ref(phone, `sessions/${expiredPairedId}`), {
+  await assertSucceeds(update(ref(phone, `sessions/${expiredPairedId}`), {
     command: { action: "next", seq: 2 }
   }));
   await assertSucceeds(get(ref(owner, `sessions/${sessionId}`)));
@@ -150,16 +150,21 @@ test("owner and phone cannot rewrite protected session identity or lifecycle fie
 });
 
 
-test("only the paired TV owner can extend an active session within the five-minute window", async () => {
+test("paired session remains active past the QR expiry until the TV owner closes it", async () => {
   const owner = env.authenticatedContext("tv-owner").database();
   const phone = env.authenticatedContext("phone-one").database();
-  const stranger = env.authenticatedContext("other-tv").database();
-  const expiresAt = Date.now() + 120_000;
-  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), { ownerUid: "tv-owner", status: "pending", expiresAt }));
-  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-one" }));
-  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "paired", controllerUid: "phone-one", pendingControllerUid: null }));
-  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { expiresAt: Date.now() + 240_000 }));
-  await assertFails(update(ref(phone, `sessions/${sessionId}`), { expiresAt: Date.now() + 260_000 }));
-  await assertFails(update(ref(stranger, `sessions/${sessionId}`), { expiresAt: Date.now() + 260_000 }));
-  await assertFails(update(ref(owner, `sessions/${sessionId}`), { expiresAt: Date.now() + 600_000 }));
+  const stranger = env.authenticatedContext("other-phone").database();
+  const expiredAt = Date.now() - 60_000;
+  await env.withSecurityRulesDisabled(async (context) => {
+    await set(ref(context.database(), `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "paired", expiresAt: expiredAt,
+      controllerUid: "phone-one", command: { action: "start", seq: 1 }
+    });
+  });
+  await assertSucceeds(get(ref(phone, `sessions/${sessionId}`)));
+  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 2 } }));
+  await assertFails(get(ref(stranger, `sessions/${sessionId}`)));
+  await assertFails(update(ref(stranger, `sessions/${sessionId}`), { command: { action: "back", seq: 3 } }));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 3 } }));
 });
