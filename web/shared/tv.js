@@ -127,8 +127,10 @@ function handleRemoteCommand(action) {
       if (action === "select" || action === "start" || action === "next") startQuiz();
       return;
     }
-    if (action === "left" || action === "up") quiz.selected = Math.max(0, quiz.selected - 1);
-    else if (action === "right" || action === "down") quiz.selected = Math.min(3, quiz.selected + 1);
+    if (!quiz.answered && action === "left") quiz.selected = Math.max(0, quiz.selected - 1);
+    else if (!quiz.answered && action === "right") quiz.selected = Math.min(3, quiz.selected + 1);
+    else if (!quiz.answered && action === "up") quiz.selected = Math.max(0, quiz.selected - 2);
+    else if (!quiz.answered && action === "down") quiz.selected = Math.min(3, quiz.selected + 2);
     else if (action === "select" || action === "start") answerQuiz();
     else if (action === "next") advanceQuiz();
     renderQuiz();
