@@ -75,6 +75,21 @@ test("phone request requires TV approval; only approved phone can send allow-lis
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 3 } }));
 });
 
+test("TV can decline a phone request and accept a different phone", async () => {
+  const owner = env.authenticatedContext("tv-owner-decline").database();
+  const firstPhone = env.authenticatedContext("phone-declined").database();
+  const nextPhone = env.authenticatedContext("phone-approved").database();
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session()));
+  await assertSucceeds(update(ref(firstPhone, `sessions/${sessionId}`), { pendingControllerUid: "phone-declined" }));
+  await expectSuccess("TV declines request but keeps session pending", update(ref(owner, `sessions/${sessionId}`), { pendingControllerUid: null }));
+  await assertSucceeds(get(ref(owner, `sessions/${sessionId}`)));
+  await expectSuccess("another phone can request after decline", update(ref(nextPhone, `sessions/${sessionId}`), { pendingControllerUid: "phone-approved" }));
+  await expectSuccess("TV approves the next phone", update(ref(owner, `sessions/${sessionId}`), {
+    status: "paired", controllerUid: "phone-approved", pendingControllerUid: null
+  }));
+  await expectSuccess("approved phone can send command", update(ref(nextPhone, `sessions/${sessionId}`), { command: { action: "start", seq: 1 } }));
+});
+
 test("expired sessions cannot be joined or commanded", async () => {
   const owner = env.authenticatedContext("tv-expired").database();
   const phone = env.authenticatedContext("phone-expired").database();
