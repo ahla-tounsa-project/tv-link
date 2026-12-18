@@ -148,3 +148,34 @@ test("owner and phone cannot rewrite protected session identity or lifecycle fie
   await assertFails(update(ref(stranger, `sessions/${sessionId}`), { pendingControllerUid: "phone-two" }));
   await assertFails(update(ref(stranger, `sessions/${sessionId}`), { status: "closed" }));
 });
+
+
+test("closed sessions cannot be reopened or joined again", async () => {
+  const owner = env.authenticatedContext("tv-closed").database();
+  const phone = env.authenticatedContext("phone-after-close").database();
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session()));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), { status: "pending" }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-after-close" }));
+  await assertFails(get(ref(phone, `sessions/${sessionId}`)));
+});
+
+test("TV cannot approve without a pending request or replace an approved controller", async () => {
+  const owner = env.authenticatedContext("tv-owner-guard").database();
+  const phone = env.authenticatedContext("phone-owner-guard").database();
+  const otherPhone = env.authenticatedContext("phone-other-guard").database();
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session()));
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), {
+    status: "paired", controllerUid: "phone-owner-guard", pendingControllerUid: null
+  }));
+  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-owner-guard" }));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), {
+    status: "paired", controllerUid: "phone-owner-guard", pendingControllerUid: null
+  }));
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), {
+    controllerUid: "phone-other-guard"
+  }));
+  await assertFails(update(ref(otherPhone, `sessions/${sessionId}`), {
+    pendingControllerUid: "phone-other-guard"
+  }));
+});
