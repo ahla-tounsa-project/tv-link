@@ -6,6 +6,10 @@ on:
       - "database.rules.json"
       - "tests/**"
       - "package.json"
+      - "web/shared/**"
+      - "web/tv/**"
+      - "web/controller/**"
+      - "docs/PHASE-0.md"
       - ".github/workflows/firebase-rules-tests.yml"
   push:
     branches: [main]
@@ -36,5 +40,7 @@ jobs:
           node-version: "24"
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Check client JavaScript syntax
+        run: npm run validate:client
       - name: Run database rules tests
         run: npm run test:rules
