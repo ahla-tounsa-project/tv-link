@@ -2,7 +2,7 @@ name: TV LINK validation
 
 on:
   push:
-    branches: [main, phase-0-secure-rtdb-rules]
+    branches: [main, phase-0-secure-rtdb-rules, phase-0-client-pairing-preview]
   pull_request:
   workflow_dispatch:
 
