@@ -125,3 +125,25 @@ test("unknown session fields and invalid expiry windows are rejected", async () 
   await assertFails(set(ref(owner, `sessions/${sessionId}`), session(Date.now() + 600_000)));
   await assertFails(set(ref(owner, "sessions/short"), session()));
 });
+
+
+test("owner and phone cannot rewrite protected session identity or lifecycle fields", async () => {
+  const owner = env.authenticatedContext("tv-owner").database();
+  const phone = env.authenticatedContext("phone-one").database();
+  const stranger = env.authenticatedContext("phone-two").database();
+
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session()));
+  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-one" }));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), {
+    status: "paired", controllerUid: "phone-one", pendingControllerUid: null
+  }));
+
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), { expiresAt: Date.now() + 240_000 }));
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), { controllerUid: "phone-two" }));
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), { ownerUid: "phone-two" }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { status: "closed" }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { ownerUid: "phone-two" }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { expiresAt: Date.now() + 240_000 }));
+  await assertFails(update(ref(stranger, `sessions/${sessionId}`), { pendingControllerUid: "phone-two" }));
+  await assertFails(update(ref(stranger, `sessions/${sessionId}`), { status: "closed" }));
+});
