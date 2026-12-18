@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
   <title>TV LINK — شاشة التلفزة</title>
-  <link rel="stylesheet" href="../shared/style.css?v=20261218-3">
+  <link rel="stylesheet" href="../shared/style.css?v=20261218-4">
 </head>
 <body class="tv-page">
   <main class="tv-shell">
@@ -19,6 +19,16 @@
       <p class="eyebrow">غرفة عائلية تفاعلية</p>
       <h1 id="tv-title">التجربة تبدأ مع بعضنا</h1>
       <p id="tv-message" class="muted" role="status">نحضّروا للاتصال بين التلفزة والهاتف.</p>
+    </section>
+    <section id="tv-services" class="services-card" aria-labelledby="services-title">
+      <div class="services-heading"><div><p class="eyebrow">واجهة التلفزة</p><h2 id="services-title">اختار تجربتك</h2></div>
+        <p id="selection-help" class="small muted" role="status">استعمل أزرار الهاتف للتنقّل والاختيار بعد الربط.</p></div>
+      <div class="service-grid" id="service-grid">
+        <article class="service-item is-selected" data-tv-item="0"><span>01</span><h3>التجارب التفاعلية</h3><p>تفاعل مباشر بين الهاتف والتلفزة</p></article>
+        <article class="service-item" data-tv-item="1"><span>02</span><h3>الألعاب</h3><p>تحدّيات ومسابقات جماعية</p></article>
+        <article class="service-item" data-tv-item="2"><span>03</span><h3>الخدمات</h3><p>مركز خدمات التلفزة</p></article>
+        <article class="service-item" data-tv-item="3"><span>04</span><h3>اكتشف العالم</h3><p>معرفة وثقافة واستكشاف</p></article>
+      </div>
     </section>
     <section class="pair-card" aria-labelledby="pair-title">
       <div>
@@ -45,7 +55,7 @@
     </section>
     <footer><span class="status-dot"></span><span id="tv-footer">نسخة التطوير — الربط الآمن قيد التجهيز</span></footer>
   </main>
-  <script type="module" src="../shared/tv.js?v=20261218-3"></script>
+  <script type="module" src="../shared/tv.js?v=20261218-4"></script>
   <script src="../shared/pwa.js" defer></script>
 </body>
 </html>
