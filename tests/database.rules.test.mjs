@@ -148,3 +148,18 @@ test("owner and phone cannot rewrite protected session identity or lifecycle fie
   await assertFails(update(ref(stranger, `sessions/${sessionId}`), { pendingControllerUid: "phone-two" }));
   await assertFails(update(ref(stranger, `sessions/${sessionId}`), { status: "closed" }));
 });
+
+
+test("only the paired TV owner can extend an active session within the five-minute window", async () => {
+  const owner = env.authenticatedContext("tv-owner").database();
+  const phone = env.authenticatedContext("phone-one").database();
+  const stranger = env.authenticatedContext("other-tv").database();
+  const expiresAt = Date.now() + 120_000;
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), { ownerUid: "tv-owner", status: "pending", expiresAt }));
+  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-one" }));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "paired", controllerUid: "phone-one", pendingControllerUid: null }));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { expiresAt: Date.now() + 240_000 }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { expiresAt: Date.now() + 260_000 }));
+  await assertFails(update(ref(stranger, `sessions/${sessionId}`), { expiresAt: Date.now() + 260_000 }));
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), { expiresAt: Date.now() + 600_000 }));
+});
