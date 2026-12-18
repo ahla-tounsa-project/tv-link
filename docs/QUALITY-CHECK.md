@@ -7,26 +7,28 @@ Last reviewed: 2026-12-18
 - TV creates short-lived pairing sessions and displays a QR code.
 - Phone requests pairing; TV owner explicitly approves or rejects the phone.
 - The current pairing model allows one active controller per TV session.
-- The approved phone can send allow-listed sequential commands: Start, Next and Back.
+- The approved phone can send allow-listed commands: Start, Next, Back, Up, Down, Left, Right, Select and Home.
+- TV displays a four-tile services hub and updates the selected tile from phone navigation commands.
+- Select/Start displays an acknowledgement for the selected tile; this is a navigation prototype, not yet a fully implemented destination/service.
 - TV can close a session; a fresh session is created after closure.
 - Realtime Database rules default to deny-all and constrain session ownership, pairing, commands and lifecycle transitions.
-- Emulator tests cover unauthenticated access, ownership, approval, single-controller access, sequential allow-listed commands, expiry, unknown fields and revocation.
-- Web QR pairing, phone-to-TV command/message interaction, session ending/reconnect and second-phone rejection were exercised by the owner in the web prototype.
+- Emulator tests cover unauthenticated access, ownership, approval, single-controller access, sequential allow-listed commands, expiry, unknown fields and revocation. The latest Actions run validated JavaScript and passed the database-rules test job.
+- Web QR pairing, phone-to-TV interaction, session ending/reconnect and second-phone rejection were exercised by the owner in the web prototype.
 - Android TV WebView wrapper APK built successfully in GitHub Actions; it has not yet been installed and tested on the physical TV.
 
-## Audit finding fixed in this review
+## Audit finding fixed
 - The TV client already attempted to reveal a `renew-session` button when a pending QR session expired, but the TV HTML did not contain that button. Added the missing button so the existing renewal handler can be reached from the UI.
 
 ## Remaining functional gaps
-- The phone remote is currently limited to Start, Next and Back; directional navigation, Select and Home are not implemented.
-- TV command handling currently changes the main heading for the three simple commands; it is not yet a complete TV services interface.
-- There is no multi-phone player room model. Current pairing is intentionally single-controller.
+- The four home tiles are entry points only; their actual experiences/services have not been built yet.
+- The current pairing model remains intentionally single-controller. There is no multi-phone player room model.
 - The ten agreed games, global multiplayer, messaging/voice, shared digital world, educational exploration, innovation lab, intelligent services, user profiles and full localization are not implemented yet.
 - Current Android APK is a lightweight WebView shell loading the hosted TV page and requires internet access.
+- Physical TV installation and end-to-end tests inside the APK are still outstanding.
 
 ## Required next engineering work
-1. Extend the TV experience into a real TV home/services interface with phone-driven navigation.
-2. Design a separate room/player data model for multiplayer instead of weakening the existing single-controller security rules.
+1. Build real content destinations behind the four TV home tiles.
+2. Design a separate room/player data model for multiplayer instead of weakening existing single-controller security rules.
 3. Add emulator tests for every new command and room permission before enabling those features.
 4. Build the first complete quiz game with authoritative scoring and synchronized state.
 5. Install and test the APK on the physical TV, then repeat pairing and reconnection tests inside the APK.
@@ -35,4 +37,5 @@ Last reviewed: 2026-12-18
 - Never mark a feature complete because it is only planned or represented by a static screen.
 - Distinguish implemented, automated-tested, web-prototype-tested and physical-device-tested status.
 - Do not weaken database rules to make a demo work.
-- Do not attach Firebase billing or publish a public release without the owner's explicit approval.
+- Keep public Pages deployment manual. Do not publish a public release without the owner's explicit approval.
+- Do not attach Firebase billing without the owner's explicit approval.
