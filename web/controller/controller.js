@@ -59,6 +59,7 @@ async function startController() {
   let currentData = null;
   let commandBusy = false;
   let paired = false;
+  let expiryTimer = null;
 
   onValue(sessionRef, (snapshot) => {
     if (!snapshot.exists()) {
@@ -73,7 +74,19 @@ async function startController() {
       paired = false;
       setButtonsEnabled(false);
       setStatus("انتهت مدة جلسة الربط. ارجع للتلفزة وامسح رمزاً جديداً.");
+      if (expiryTimer !== null) window.clearTimeout(expiryTimer);
       return;
+    }
+
+    // Disable controls at the actual expiry time even if Firebase sends no
+    // further database event. The session's server rules remain authoritative.
+    if (expiryTimer === null && Number.isFinite(currentData.expiresAt)) {
+      const remainingMs = Math.max(0, currentData.expiresAt - Date.now());
+      expiryTimer = window.setTimeout(() => {
+        paired = false;
+        setButtonsEnabled(false);
+        setStatus("انتهت مدة جلسة الربط. ارجع للتلفزة وامسح رمزاً جديداً.");
+      }, remainingMs);
     }
 
     if (currentData.status === "closed") {
