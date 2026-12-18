@@ -46,7 +46,7 @@ async function startController() {
         throw joinError;
       }
     } catch {
-      setStatus("تعذّر طلب الربط. تأكد من أن رمز QR مازال صالحاً وأنه ما فماش هاتف آخر يستعمله.");
+      setStatus("تعذّر طلب الربط. يمكن الجلسة مربوطة بتلفون آخر؛ انهي الجلسة من التلفزة وامسح رمز QR جديد.");
       return;
     }
   }
