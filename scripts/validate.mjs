@@ -10,11 +10,13 @@ const required = [
   "web/shared/style.css",
   "web/shared/firebase-config.js",
   "web/shared/firebase-client.js",
+  "web/shared/pairing-config.js",
   "web/shared/tv.js",
   "web/controller/controller.js",
   "docs/PHASE-0.md",
   "docs/FIREBASE-SETUP.md",
   "docs/AUTH-SETUP.md",
+  "docs/CLIENT-SMOKE-TEST.md",
   "database.rules.json",
   "firebase.json",
   "tests/database.rules.test.mjs"
@@ -44,6 +46,7 @@ for (const htmlPath of ["web/tv/index.html", "web/controller/index.html"]) {
 const jsFiles = [
   "web/shared/firebase-config.js",
   "web/shared/firebase-client.js",
+  "web/shared/pairing-config.js",
   "web/shared/tv.js",
   "web/controller/controller.js",
   "tests/database.rules.test.mjs"
@@ -70,6 +73,18 @@ try {
   }
 } catch (error) {
   console.error(`INVALID DATABASE RULES JSON: ${error.message}`);
+  failed = true;
+}
+
+const pairingConfig = readFileSync(resolve(root, "web/shared/pairing-config.js"), "utf8");
+if (!/PAIRING_ENABLED\s*=\s*false/.test(pairingConfig)) {
+  console.error("SAFETY CHECK FAILED: live pairing must remain disabled until production rules are deployed");
+  failed = true;
+}
+
+const tvHtml = readFileSync(resolve(root, "web/tv/index.html"), "utf8");
+if (!/id="tv-qr"/.test(tvHtml) || !/id="approve-phone"/.test(tvHtml) || !/id="end-session"/.test(tvHtml)) {
+  console.error("TV PAIRING UI CHECK FAILED: QR canvas or approval control is missing");
   failed = true;
 }
 

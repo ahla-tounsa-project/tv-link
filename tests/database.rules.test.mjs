@@ -37,6 +37,7 @@ test("TV can create its own short-lived session; another TV cannot read or chang
   await assertSucceeds(get(ref(owner, `sessions/${sessionId}`)));
   await assertFails(get(ref(stranger, `sessions/${sessionId}`)));
   await assertFails(update(ref(stranger, `sessions/${sessionId}`), { status: "closed" }));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
 });
 
 test("phone request requires TV approval; only approved phone can send allow-listed commands", async () => {

@@ -22,3 +22,14 @@ button:disabled{opacity:.42;cursor:not-allowed}
 footer{margin-top:auto;padding:18px 0;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
 .status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e2b85b;margin-left:8px}
 @media(max-width:620px){.pair-card{align-items:flex-start;flex-direction:column}.qr-placeholder{width:140px;flex-basis:auto}.controls{grid-template-columns:1fr}.tv-shell,.controller-shell{gap:20px}}
+
+.qr-wrap{flex:0 0 240px;padding:10px;background:#fff;color:#172436;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.qr-wrap canvas{display:block;width:220px;height:220px;max-width:100%}
+.qr-wrap small{font-size:.8rem;font-weight:700}
+[hidden]{display:none!important}
+.approval-card{margin-top:18px}
+.approval-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+button{padding:0 18px;cursor:pointer}
+button.secondary{background:#43546b;color:var(--text);border:1px solid #62748b}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:620px){.qr-wrap{width:100%;flex-basis:auto;max-width:240px}.approval-actions{grid-template-columns:1fr}}

@@ -1,6 +1,6 @@
 # TV LINK — Pairing Design (Phase 0)
 
-Status: draft implementation on branch `phase-0-secure-rtdb-rules`. The rules are not deployed to Firebase; production remains deny-all.
+Status: reviewed rules are merged into `main` and emulator-tested. The browser pairing client is on `phase-0-client-pairing-preview` and remains disabled; production Firebase rules remain deny-all.
 
 ## Decision
 
