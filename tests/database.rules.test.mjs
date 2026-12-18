@@ -108,6 +108,8 @@ test("expired sessions cannot be joined or commanded", async () => {
     });
   });
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-expired" }));
+  await assertFails(get(ref(phone, `sessions/${sessionId}`)));
+  await assertFails(get(ref(phone, `sessions/${expiredPairedId}`)));
   await assertFails(update(ref(owner, `sessions/${sessionId}`), {
     status: "paired", controllerUid: "phone-expired", pendingControllerUid: null
   }));
