@@ -15,6 +15,35 @@ const footer = document.getElementById("tv-footer");
 const endSessionButton = document.getElementById("end-session");
 const countdown = document.getElementById("session-countdown");
 const renewButton = document.getElementById("renew-session");
+const serviceItems = Array.from(document.querySelectorAll("[data-tv-item]"));
+const selectionHelp = document.getElementById("selection-help");
+let selectedServiceIndex = 0;
+
+function renderServiceSelection() {
+  serviceItems.forEach((item, index) => item.classList.toggle("is-selected", index === selectedServiceIndex));
+}
+
+function handleRemoteCommand(action) {
+  const columns = 4;
+  const last = Math.max(0, serviceItems.length - 1);
+  if (action === "left") selectedServiceIndex = Math.max(0, selectedServiceIndex - 1);
+  else if (action === "right") selectedServiceIndex = Math.min(last, selectedServiceIndex + 1);
+  else if (action === "up") selectedServiceIndex = Math.max(0, selectedServiceIndex - columns);
+  else if (action === "down") selectedServiceIndex = Math.min(last, selectedServiceIndex + columns);
+  else if (action === "home") selectedServiceIndex = 0;
+  else if (action === "next") selectedServiceIndex = Math.min(last, selectedServiceIndex + 1);
+  else if (action === "back") selectedServiceIndex = Math.max(0, selectedServiceIndex - 1);
+  else if (action === "start" || action === "select") {
+    const selected = serviceItems[selectedServiceIndex];
+    const heading = selected?.querySelector("h3")?.textContent || "التجارب التفاعلية";
+    if (title) title.textContent = heading;
+    if (selectionHelp) selectionHelp.textContent = `تم اختيار: ${heading}. الخدمات تتوسّع في المراحل القادمة.`;
+    setMessage(`اخترت ${heading}.`);
+    return;
+  }
+  renderServiceSelection();
+  if (selectionHelp) selectionHelp.textContent = `العنصر المحدّد: ${serviceItems[selectedServiceIndex]?.querySelector("h3")?.textContent || "الرئيسية"}`;
+}
 
 function setMessage(text) {
   if (message) message.textContent = text;
@@ -148,8 +177,7 @@ async function startTv() {
       updateCountdown();
       if (data.command && data.command.seq > lastCommandSeq) {
         lastCommandSeq = data.command.seq;
-        const labels = { start: "بدأت التجربة", next: "الهاتف اختار التالي", back: "الهاتف رجع للخطوة السابقة" };
-        if (title) title.textContent = labels[data.command.action] || "وصل أمر جديد";
+        handleRemoteCommand(data.command.action);
       }
     }
   }, (error) => {
