@@ -1,0 +1,13 @@
+{
+  "name": "tv-link-phase-zero",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:rules": "firebase emulators:exec --only database --project tv-link-rules-test \"node --test tests/database.rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "firebase": "12.6.0",
+    "firebase-tools": "^14.0.0"
+  }
+}

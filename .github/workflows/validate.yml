@@ -2,7 +2,7 @@ name: TV LINK validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, phase-0-secure-rtdb-rules]
   pull_request:
   workflow_dispatch:
 
@@ -21,3 +21,22 @@ jobs:
           node-version: 22
       - name: Validate project files and JavaScript syntax
         run: node scripts/validate.mjs
+
+  database-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java for Firebase Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Test Realtime Database security rules
+        run: npm run test:rules

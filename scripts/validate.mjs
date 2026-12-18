@@ -14,7 +14,10 @@ const required = [
   "web/controller/controller.js",
   "docs/PHASE-0.md",
   "docs/FIREBASE-SETUP.md",
-  "docs/AUTH-SETUP.md"
+  "docs/AUTH-SETUP.md",
+  "database.rules.json",
+  "firebase.json",
+  "tests/database.rules.test.mjs"
 ];
 
 let failed = false;
@@ -42,7 +45,8 @@ const jsFiles = [
   "web/shared/firebase-config.js",
   "web/shared/firebase-client.js",
   "web/shared/tv.js",
-  "web/controller/controller.js"
+  "web/controller/controller.js",
+  "tests/database.rules.test.mjs"
 ];
 for (const file of jsFiles) {
   const result = spawnSync(process.execPath, ["--check", resolve(root, file)], { encoding: "utf8" });
@@ -50,6 +54,23 @@ for (const file of jsFiles) {
     console.error(`JS SYNTAX ERROR: ${file}\n${result.stderr}`);
     failed = true;
   }
+}
+
+try {
+  const rules = JSON.parse(readFileSync(resolve(root, "database.rules.json"), "utf8"));
+  const rootRules = rules.rules ?? {};
+  if (rootRules[".read"] !== false || rootRules[".write"] !== false) {
+    console.error("SAFETY CHECK FAILED: database root must deny reads and writes by default");
+    failed = true;
+  }
+  const sessionRules = rootRules.sessions?.["$sessionId"];
+  if (!sessionRules || !String(sessionRules[".write"] ?? "").includes("auth != null")) {
+    console.error("SAFETY CHECK FAILED: session writes must require authentication");
+    failed = true;
+  }
+} catch (error) {
+  console.error(`INVALID DATABASE RULES JSON: ${error.message}`);
+  failed = true;
 }
 
 const controllerHtml = readFileSync(resolve(root, "web/controller/index.html"), "utf8");
