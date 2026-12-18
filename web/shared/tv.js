@@ -45,7 +45,6 @@ async function startTv() {
   const sessionRef = ref(firebaseDatabase, `sessions/${sessionId}`);
   let expiresAt = Date.now() + SESSION_LIFETIME_MS;
   let countdownInterval = null;
-  let renewalTimer = null;
   let pendingControllerUid = null;
   let lastCommandSeq = 0;
   let sessionState = "pending";
@@ -72,15 +71,19 @@ async function startTv() {
   if (countdown) countdown.hidden = false;
   if (pairHelp) pairHelp.textContent = "امسح الرمز بالهاتف. التلفزة لازمها توافق قبل ما يبدأ التحكّم.";
   setMessage("نستناو في طلب ربط من الهاتف...");
-  if (footer) footer.textContent = "جلسة آمنة مؤقتة";
+  if (footer) footer.textContent = "الجلسة تبقى مفتوحة حتى إنهائها";
 
   const updateCountdown = () => {
+    if (sessionState === "paired") {
+      if (countdown) countdown.textContent = "الجلسة مفتوحة حتى تختار إنهاءها.";
+      return;
+    }
     const remaining = Math.max(0, expiresAt - Date.now());
     const minutes = Math.floor(remaining / 60000);
     const seconds = Math.floor((remaining % 60000) / 1000);
     if (countdown) countdown.textContent = remaining > 0
-      ? `الوقت المتبقي: ${minutes}:${String(seconds).padStart(2, "0")}`
-      : "انتهت صلاحية الجلسة.";
+      ? `صلاحية رمز الربط: ${minutes}:${String(seconds).padStart(2, "0")}`
+      : "انتهت صلاحية رمز الربط.";
     if (remaining === 0 && sessionState !== "closed") {
       sessionState = "expired";
       setMessage("انتهت مدة رمز الربط. أنشئ جلسة جديدة للمتابعة.");
@@ -89,7 +92,6 @@ async function startTv() {
       if (endSessionButton) endSessionButton.hidden = true;
       if (renewButton) renewButton.hidden = false;
       if (countdownInterval !== null) window.clearInterval(countdownInterval);
-      if (renewalTimer !== null) window.clearInterval(renewalTimer);
     }
   };
   updateCountdown();
@@ -103,7 +105,6 @@ async function startTv() {
       if (approvalCard) approvalCard.hidden = true;
       if (endSessionButton) endSessionButton.hidden = true;
       if (countdownInterval !== null) window.clearInterval(countdownInterval);
-      if (renewalTimer !== null) window.clearInterval(renewalTimer);
       return;
     }
 
@@ -114,7 +115,7 @@ async function startTv() {
     }
     sessionState = data.status;
 
-    if (Date.now() >= data.expiresAt) {
+    if (data.status !== "paired" && Date.now() >= data.expiresAt) {
       sessionState = "expired";
       setMessage("انتهت مدة رمز الربط. أعد فتح TV LINK لإنشاء جلسة جديدة.");
       if (approvalCard) approvalCard.hidden = true;
@@ -144,18 +145,7 @@ async function startTv() {
       pendingControllerUid = null;
       if (approvalCard) approvalCard.hidden = true;
       setMessage("الهاتف مربوط بنجاح. تنجم توا تستعمل أزرار التحكّم.");
-      if (renewalTimer === null) {
-        renewalTimer = window.setInterval(async () => {
-          if (sessionState !== "paired" || Date.now() >= expiresAt) return;
-          const nextExpiry = Date.now() + SESSION_LIFETIME_MS;
-          try {
-            await update(sessionRef, { expiresAt: nextExpiry });
-          } catch (error) {
-            console.error("TV LINK session renewal:", error);
-            setMessage("تعذّر تجديد الجلسة تلقائياً. نعاودوا المحاولة قبل انتهائها.");
-          }
-        }, 120000);
-      }
+      updateCountdown();
       if (data.command && data.command.seq > lastCommandSeq) {
         lastCommandSeq = data.command.seq;
         const labels = { start: "بدأت التجربة", next: "الهاتف اختار التالي", back: "الهاتف رجع للخطوة السابقة" };
