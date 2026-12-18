@@ -37,6 +37,6 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Install test dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-fund
       - name: Test Realtime Database security rules
         run: npm run test:rules
