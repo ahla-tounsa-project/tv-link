@@ -10,7 +10,7 @@ Do not treat the repository URL as the running app.
 
 1. Open the TV LINK repository: https://github.com/ahla-tounsa-project/tv-link
 2. Open **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch** only if the owner explicitly wants a simple static preview; select the `main` branch and the `/web` folder if GitHub offers it. If `/web` is not offered, stop and ask for a reviewed GitHub Actions deployment workflow instead.
+3. GitHub Pages branch publishing normally offers the repository root or `/docs`, not an arbitrary `/web` folder. Do not select a different folder and assume the app is published. The current app files live under `/web`, so the correct next step is a reviewed GitHub Actions workflow that publishes only the contents of `web/` as a Pages artifact.
 4. Save and wait for GitHub Pages to publish.
 5. Confirm the exact public URL in Settings → Pages. Expected project-site paths, if the standard GitHub Pages host is used, are:
    - TV: `https://ahla-tounsa-project.github.io/tv-link/tv/`
