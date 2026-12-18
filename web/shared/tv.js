@@ -1,17 +1,175 @@
-// TV LINK phase-zero screen.
-// Firebase client authentication is separate from database authorization.
-// Pairing and database access remain disabled until reviewed rules are deployed.
-import { ensureAnonymousAuthentication } from "./firebase-client.js";
+// TV LINK Phase 0 TV-side pairing client.
+// Live pairing is explicitly gated until the reviewed rules are deployed.
+import {
+  ensureAnonymousAuthentication,
+  firebaseDatabase,
+  ref,
+  set,
+  update,
+  onValue
+} from "./firebase-client.js";
+import { PAIRING_ENABLED, SESSION_LIFETIME_MS } from "./pairing-config.js";
 
 const message = document.getElementById("tv-message");
-if (message) {
-  message.textContent = "نتثبتوا من هوية التلفزة...";
-  ensureAnonymousAuthentication()
-    .then(() => {
-      message.textContent = "هوية التلفزة جاهزة. ربط الهاتف مازال متوقف حتى نكملوا حماية الجلسات.";
-    })
-    .catch((error) => {
-      console.error("TV LINK authentication setup:", error);
-      message.textContent = "المصادقة ما تفعّلتش. يلزم تفعيل تسجيل الدخول المجهول في Firebase.";
-    });
+const title = document.getElementById("tv-title");
+const qrWrap = document.getElementById("qr-wrap");
+const qrCanvas = document.getElementById("tv-qr");
+const pairHelp = document.getElementById("pair-help");
+const approvalCard = document.getElementById("approval-card");
+const approvalMessage = document.getElementById("approval-message");
+const approveButton = document.getElementById("approve-phone");
+const rejectButton = document.getElementById("reject-phone");
+const footer = document.getElementById("tv-footer");
+
+function setMessage(text) {
+  if (message) message.textContent = text;
 }
+
+function createSessionId() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+async function startTv() {
+  setMessage("نتثبتوا من هوية التلفزة...");
+  const user = await ensureAnonymousAuthentication();
+
+  if (!PAIRING_ENABLED) {
+    setMessage("هوية التلفزة جاهزة. ربط الهاتف موقوف مؤقتاً إلى حين اعتماد قواعد الحماية على Firebase.");
+    if (pairHelp) pairHelp.textContent = "رمز الربط سيظهر بعد تفعيل الجلسات الآمنة.";
+    if (footer) footer.textContent = "نسخة تطوير — الربط الحي غير مفعّل";
+    return;
+  }
+
+  const sessionId = createSessionId();
+  const sessionRef = ref(firebaseDatabase, `sessions/${sessionId}`);
+  const expiresAt = Date.now() + SESSION_LIFETIME_MS;
+  let pendingControllerUid = null;
+  let lastCommandSeq = 0;
+  let sessionState = "pending";
+
+  await set(sessionRef, {
+    ownerUid: user.uid,
+    status: "pending",
+    expiresAt
+  });
+
+  const joinUrl = new URL("../controller/", window.location.href);
+  joinUrl.searchParams.set("session", sessionId);
+
+  const qr = await import("https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm");
+  await qr.toCanvas(qrCanvas, joinUrl.toString(), {
+    width: 220,
+    margin: 1,
+    errorCorrectionLevel: "M"
+  });
+
+  if (qrWrap) qrWrap.hidden = false;
+  if (pairHelp) pairHelp.textContent = "امسح الرمز بالهاتف. التلفزة لازمها توافق قبل ما يبدأ التحكّم.";
+  setMessage("نستناو في طلب ربط من الهاتف...");
+  if (footer) footer.textContent = "جلسة آمنة مؤقتة — تنتهي بعد 5 دقائق";
+
+  const stopListening = onValue(sessionRef, (snapshot) => {
+    if (!snapshot.exists()) {
+      sessionState = "closed";
+      setMessage("جلسة الربط ما عادش موجودة.");
+      if (approvalCard) approvalCard.hidden = true;
+      return;
+    }
+
+    const data = snapshot.val();
+    sessionState = data.status;
+
+    if (Date.now() >= data.expiresAt) {
+      sessionState = "expired";
+      setMessage("انتهت مدة رمز الربط. أعد فتح TV LINK لإنشاء جلسة جديدة.");
+      if (approvalCard) approvalCard.hidden = true;
+      if (qrWrap) qrWrap.hidden = true;
+      return;
+    }
+
+    if (data.status === "closed") {
+      setMessage("تم إنهاء جلسة الربط.");
+      if (approvalCard) approvalCard.hidden = true;
+      if (qrWrap) qrWrap.hidden = true;
+      return;
+    }
+
+    if (data.status === "pending" && data.pendingControllerUid) {
+      pendingControllerUid = data.pendingControllerUid;
+      if (approvalCard) approvalCard.hidden = false;
+      if (approvalMessage) approvalMessage.textContent = "ثمّة هاتف يطلب الاتصال. وافق كان إذا إنت اللي مسحت الرمز.";
+      setMessage("وصل طلب ربط. استنّى موافقتك.");
+    } else if (data.status === "pending") {
+      pendingControllerUid = null;
+      if (approvalCard) approvalCard.hidden = true;
+      setMessage("نستناو في طلب ربط من الهاتف...");
+    } else if (data.status === "paired") {
+      pendingControllerUid = null;
+      if (approvalCard) approvalCard.hidden = true;
+      setMessage("الهاتف مربوط بنجاح. تنجم توا تستعمل أزرار التحكّم.");
+      if (data.command && data.command.seq > lastCommandSeq) {
+        lastCommandSeq = data.command.seq;
+        const labels = { start: "بدأت التجربة", next: "الهاتف اختار التالي", back: "الهاتف رجع للخطوة السابقة" };
+        if (title) title.textContent = labels[data.command.action] || "وصل أمر جديد";
+      }
+    }
+  }, (error) => {
+    console.error("TV LINK session listener:", error);
+    setMessage("تعذّر الاتصال بالجلسة. راجع قواعد Firebase قبل إعادة المحاولة.");
+  });
+
+  approveButton?.addEventListener("click", async () => {
+    if (sessionState !== "pending" || !pendingControllerUid) return;
+    approveButton.disabled = true;
+    rejectButton.disabled = true;
+    try {
+      await update(sessionRef, {
+        status: "paired",
+        controllerUid: pendingControllerUid,
+        pendingControllerUid: null
+      });
+    } catch (error) {
+      console.error("TV LINK approve phone:", error);
+      setMessage("ما نجّمتش نوافق على الهاتف. تأكد من صلاحيات الجلسة.");
+    } finally {
+      approveButton.disabled = false;
+      rejectButton.disabled = false;
+    }
+  });
+
+  rejectButton?.addEventListener("click", async () => {
+    if (sessionState !== "pending" || !pendingControllerUid) return;
+    approveButton.disabled = true;
+    rejectButton.disabled = true;
+    try {
+      await update(sessionRef, { status: "closed" });
+      setMessage("تم رفض طلب الربط وإنهاء الجلسة.");
+    } catch (error) {
+      console.error("TV LINK reject phone:", error);
+      setMessage("تعذّر إنهاء الجلسة. أعد المحاولة.");
+    } finally {
+      approveButton.disabled = false;
+      rejectButton.disabled = false;
+    }
+  });
+
+  window.setTimeout(() => {
+    if (Date.now() >= expiresAt && sessionState !== "closed") {
+      sessionState = "expired";
+      setMessage("انتهت مدة رمز الربط. أعد فتح TV LINK لإنشاء جلسة جديدة.");
+      if (approvalCard) approvalCard.hidden = true;
+      if (qrWrap) qrWrap.hidden = true;
+      stopListening();
+    }
+  }, SESSION_LIFETIME_MS + 1000);
+}
+
+startTv().catch((error) => {
+  console.error("TV LINK authentication/pairing:", error);
+  setMessage("تعذّرت تهيئة التلفزة. تأكد من إعداد المصادقة والاتصال بالإنترنت.");
+});
