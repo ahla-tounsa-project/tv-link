@@ -104,6 +104,9 @@ test("expired sessions cannot be joined or commanded", async () => {
 test("unknown session fields and invalid expiry windows are rejected", async () => {
   const owner = env.authenticatedContext("tv-invalid").database();
   await assertFails(set(ref(owner, `sessions/${sessionId}`), { ...session(), surprise: true }));
+  await assertFails(set(ref(owner, `sessions/${sessionId}`), { ...session(), controllerUid: "forged-phone" }));
+  await assertFails(set(ref(owner, `sessions/${sessionId}`), { ...session(), pendingControllerUid: "forged-phone" }));
+  await assertFails(set(ref(owner, `sessions/${sessionId}`), { ...session(), command: { action: "next", seq: 1 } }));
   await assertFails(set(ref(owner, `sessions/${sessionId}`), session(Date.now() + 600_000)));
   await assertFails(set(ref(owner, "sessions/short"), session()));
 });
