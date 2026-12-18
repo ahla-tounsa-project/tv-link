@@ -13,6 +13,12 @@ const required = [
   "web/shared/pairing-config.js",
   "web/shared/tv.js",
   "web/controller/controller.js",
+  "web/shared/pwa.js",
+  "web/shared/icon.svg",
+  "web/tv/manifest.webmanifest",
+  "web/tv/sw.js",
+  "web/controller/manifest.webmanifest",
+  "web/controller/sw.js",
   "docs/PHASE-0.md",
   "docs/FIREBASE-SETUP.md",
   "docs/AUTH-SETUP.md",
@@ -50,6 +56,9 @@ const jsFiles = [
   "web/shared/pairing-config.js",
   "web/shared/tv.js",
   "web/controller/controller.js",
+  "web/shared/pwa.js",
+  "web/tv/sw.js",
+  "web/controller/sw.js",
   "tests/database.rules.test.mjs"
 ];
 for (const file of jsFiles) {
@@ -75,6 +84,21 @@ try {
 } catch (error) {
   console.error(`INVALID DATABASE RULES JSON: ${error.message}`);
   failed = true;
+}
+
+
+for (const manifestPath of ["web/tv/manifest.webmanifest", "web/controller/manifest.webmanifest"]) {
+  try {
+    const manifest = JSON.parse(readFileSync(resolve(root, manifestPath), "utf8"));
+    if (!manifest.name || !manifest.start_url || !manifest.scope || manifest.display !== "standalone" ||
+        !Array.isArray(manifest.icons) || !manifest.icons.some((icon) => icon.src && icon.sizes)) {
+      console.error(`PWA MANIFEST CHECK FAILED: ${manifestPath} is missing install metadata`);
+      failed = true;
+    }
+  } catch (error) {
+    console.error(`INVALID PWA MANIFEST: ${manifestPath}: ${error.message}`);
+    failed = true;
+  }
 }
 
 const tvClient = readFileSync(resolve(root, "web/shared/tv.js"), "utf8");
