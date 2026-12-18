@@ -195,3 +195,11 @@ test("TV cannot approve without a pending request or replace an approved control
     pendingControllerUid: "phone-other-guard"
   }));
 });
+
+test("authenticated users cannot read or write at the database root or outside sessions", async () => {
+  const db = env.authenticatedContext("authenticated-user").database();
+  await assertFails(get(ref(db, "/")));
+  await assertFails(set(ref(db, "/"), { sessions: {} }));
+  await assertFails(get(ref(db, "unrelated/private")));
+  await assertFails(set(ref(db, "unrelated/private"), { value: "nope" }));
+});
