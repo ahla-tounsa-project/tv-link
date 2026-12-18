@@ -171,8 +171,10 @@ async function startTv() {
     approveButton.disabled = true;
     rejectButton.disabled = true;
     try {
-      await update(sessionRef, { status: "closed" });
-      setMessage("تم رفض طلب الربط وإنهاء الجلسة.");
+      await update(sessionRef, { pendingControllerUid: null });
+      pendingControllerUid = null;
+      if (approvalCard) approvalCard.hidden = true;
+      setMessage("تم رفض طلب الهاتف. رمز التلفزة مازال صالحاً لهاتف آخر.");
     } catch (error) {
       console.error("TV LINK reject phone:", error);
       setMessage("تعذّر إنهاء الجلسة. أعد المحاولة.");
