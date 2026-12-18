@@ -7,7 +7,8 @@ import { firebaseConfig } from "./firebase-config.js";
 
 export const firebaseApp = initializeApp(firebaseConfig);
 export const firebaseAuth = getAuth(firebaseApp);
-export const firebaseDatabase = getDatabase(firebaseApp);\nexport { ref, set, update, onValue, get };
+export const firebaseDatabase = getDatabase(firebaseApp);
+export { ref, set, update, onValue, get };
 
 // Anonymous authentication gives each browser installation a Firebase UID.
 // Database access remains denied until reviewed rules are deliberately deployed.
