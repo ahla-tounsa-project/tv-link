@@ -19,11 +19,122 @@ const serviceItems = Array.from(document.querySelectorAll("[data-tv-item]"));
 const selectionHelp = document.getElementById("selection-help");
 let selectedServiceIndex = 0;
 
+let selectedServiceIndex = 0;
+const quizPanel = document.getElementById("quiz-panel");
+const quizTitle = document.getElementById("quiz-title");
+const quizQuestion = document.getElementById("quiz-question");
+const quizAnswers = document.getElementById("quiz-answers");
+const quizMeta = document.getElementById("quiz-meta");
+const quizFeedback = document.getElementById("quiz-feedback");
+const quizScore = document.getElementById("quiz-score");
+const quizQuestions = [
+  { q: "شنوّة أكبر كوكب في المجموعة الشمسية؟", a: ["الأرض", "المشتري", "المريخ", "الزهرة"], correct: 1, fact: "المشتري هو أكبر كواكب المجموعة الشمسية." },
+  { q: "قدّاش عدد قارات العالم؟", a: ["5", "6", "7", "8"], correct: 2, fact: "التقسيم الشائع يعتمد سبع قارات." },
+  { q: "شنوّة الغاز اللي تمتصّه النباتات في عملية التركيب الضوئي؟", a: ["الأكسجين", "النيتروجين", "ثاني أكسيد الكربون", "الهيدروجين"], correct: 2, fact: "النباتات تستعمل ثاني أكسيد الكربون مع الماء والضوء." },
+  { q: "شنوّة عاصمة اليابان؟", a: ["سيول", "طوكيو", "بكين", "بانكوك"], correct: 1, fact: "طوكيو هي عاصمة اليابان." },
+  { q: "قدّاش عدد أضلاع الشكل السداسي؟", a: ["5", "6", "7", "8"], correct: 1, fact: "الشكل السداسي عنده ستة أضلاع." }
+];
+let quiz = null;
+
 function renderServiceSelection() {
   serviceItems.forEach((item, index) => item.classList.toggle("is-selected", index === selectedServiceIndex));
 }
 
+function renderQuiz() {
+  if (!quiz || !quizPanel) return;
+  quizPanel.hidden = false;
+  const finished = quiz.index >= quizQuestions.length;
+  if (finished) {
+    if (quizTitle) quizTitle.textContent = "كملت التحدّي!";
+    if (quizQuestion) quizQuestion.textContent = `نتيجتك: ${quiz.score} من ${quizQuestions.length}`;
+    if (quizAnswers) quizAnswers.replaceChildren();
+    if (quizMeta) quizMeta.textContent = "النتيجة النهائية";
+    if (quizFeedback) quizFeedback.textContent = "اضغط اختيار أو ابدأ لإعادة اللعب، أو الرئيسية للرجوع.";
+    if (quizScore) quizScore.textContent = `النقاط: ${quiz.score} / ${quizQuestions.length}`;
+    return;
+  }
+  const item = quizQuestions[quiz.index];
+  if (quizTitle) quizTitle.textContent = "تحدّي المعرفة";
+  if (quizQuestion) quizQuestion.textContent = item.q;
+  if (quizMeta) quizMeta.textContent = `السؤال ${quiz.index + 1} من ${quizQuestions.length}`;
+  if (quizScore) quizScore.textContent = `النقاط: ${quiz.score}`;
+  if (quizFeedback) quizFeedback.textContent = quiz.answered
+    ? (quiz.lastCorrect ? `إجابة صحيحة! ${item.fact}` : `موش صحيح. ${item.fact}`)
+    : "اختار إجابة بالأسهم واضغط اختيار للتأكيد.";
+  if (quizAnswers) {
+    quizAnswers.replaceChildren();
+    item.a.forEach((answer, index) => {
+      const option = document.createElement("div");
+      option.className = "quiz-answer";
+      if (index === quiz.selected) option.classList.add("is-selected");
+      if (quiz.answered && index === item.correct) option.classList.add("is-correct");
+      if (quiz.answered && index === quiz.selected && !quiz.lastCorrect) option.classList.add("is-wrong");
+      option.textContent = `${index + 1}. ${answer}`;
+      quizAnswers.append(option);
+    });
+  }
+}
+
+function startQuiz() {
+  quiz = { index: 0, selected: 0, answered: false, score: 0, lastCorrect: false };
+  if (document.getElementById("tv-services")) document.getElementById("tv-services").hidden = true;
+  if (quizPanel) quizPanel.hidden = false;
+  renderQuiz();
+  setMessage("بدأت لعبة الأسئلة. جاوب من هاتفك!");
+}
+
+function exitQuiz() {
+  quiz = null;
+  if (quizPanel) quizPanel.hidden = true;
+  if (document.getElementById("tv-services")) document.getElementById("tv-services").hidden = false;
+  if (title) title.textContent = "التجربة تبدأ مع بعضنا";
+  selectedServiceIndex = 1;
+  renderServiceSelection();
+  setMessage("رجعت للقائمة الرئيسية.");
+}
+
+function answerQuiz() {
+  if (!quiz) return;
+  if (quiz.index >= quizQuestions.length) { startQuiz(); return; }
+  if (quiz.answered) return;
+  const item = quizQuestions[quiz.index];
+  quiz.lastCorrect = quiz.selected === item.correct;
+  if (quiz.lastCorrect) quiz.score += 1;
+  quiz.answered = true;
+  renderQuiz();
+  setMessage(quiz.lastCorrect ? "إجابة صحيحة!" : "الإجابة موش صحيحة. شوف التفسير على التلفزة.");
+}
+
+function advanceQuiz() {
+  if (!quiz) return;
+  if (quiz.index >= quizQuestions.length) { startQuiz(); return; }
+  if (!quiz.answered) {
+    if (quizFeedback) quizFeedback.textContent = "جاوب على السؤال قبل ما تتعدّى.";
+    return;
+  }
+  quiz.index += 1;
+  quiz.selected = 0;
+  quiz.answered = false;
+  quiz.lastCorrect = false;
+  renderQuiz();
+  if (quiz.index >= quizQuestions.length) setMessage("وفّى التحدّي! شوف نتيجتك على التلفزة.");
+}
+
 function handleRemoteCommand(action) {
+  if (quiz) {
+    if (action === "home" || action === "back") { exitQuiz(); return; }
+    if (quiz.index >= quizQuestions.length) {
+      if (action === "select" || action === "start" || action === "next") startQuiz();
+      return;
+    }
+    if (action === "left" || action === "up") quiz.selected = Math.max(0, quiz.selected - 1);
+    else if (action === "right" || action === "down") quiz.selected = Math.min(3, quiz.selected + 1);
+    else if (action === "select" || action === "start") answerQuiz();
+    else if (action === "next") advanceQuiz();
+    renderQuiz();
+    return;
+  }
+
   const columns = 4;
   const last = Math.max(0, serviceItems.length - 1);
   if (action === "left") selectedServiceIndex = Math.max(0, selectedServiceIndex - 1);
@@ -34,11 +145,12 @@ function handleRemoteCommand(action) {
   else if (action === "next") selectedServiceIndex = Math.min(last, selectedServiceIndex + 1);
   else if (action === "back") selectedServiceIndex = Math.max(0, selectedServiceIndex - 1);
   else if (action === "start" || action === "select") {
+    if (selectedServiceIndex === 1) { startQuiz(); return; }
     const selected = serviceItems[selectedServiceIndex];
     const heading = selected?.querySelector("h3")?.textContent || "التجارب التفاعلية";
     if (title) title.textContent = heading;
-    if (selectionHelp) selectionHelp.textContent = `تم اختيار: ${heading}. الخدمات تتوسّع في المراحل القادمة.`;
-    setMessage(`اخترت ${heading}.`);
+    if (selectionHelp) selectionHelp.textContent = `تم اختيار: ${heading}. القسم هذا مازال قيد التطوير.`;
+    setMessage(`اخترت ${heading}. المحتوى الفعلي للقسم مازال قيد التطوير.`);
     return;
   }
   renderServiceSelection();
