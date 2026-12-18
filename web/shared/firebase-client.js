@@ -2,12 +2,12 @@
 // Uses only the public web-app configuration. Never place service-account keys here.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
-import { getDatabase } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+import { getDatabase, ref, set, update, onValue, get } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 export const firebaseApp = initializeApp(firebaseConfig);
 export const firebaseAuth = getAuth(firebaseApp);
-export const firebaseDatabase = getDatabase(firebaseApp);
+export const firebaseDatabase = getDatabase(firebaseApp);\nexport { ref, set, update, onValue, get };
 
 // Anonymous authentication gives each browser installation a Firebase UID.
 // Database access remains denied until reviewed rules are deliberately deployed.
