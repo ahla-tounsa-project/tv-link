@@ -1,0 +1,25 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sessions": {
+      "$sessionId": {
+        ".read": "auth != null && (data.child('ownerUid').val() === auth.uid || data.child('controllerUid').val() === auth.uid)",
+        ".write": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && ((!data.exists() && newData.hasChildren(['ownerUid', 'status', 'expiresAt']) && newData.getChildrenCount() === 3 && newData.child('ownerUid').val() === auth.uid && newData.child('status').val() === 'pending' && newData.child('expiresAt').val() > now && newData.child('expiresAt').val() <= now + 300000) || (data.exists() && data.child('ownerUid').val() === auth.uid && newData.child('ownerUid').val() === data.child('ownerUid').val() && newData.child('expiresAt').val() === data.child('expiresAt').val() && newData.child('command').val() === data.child('command').val() && ((data.child('status').val() !== 'closed' && newData.child('status').val() === 'closed' && newData.child('controllerUid').val() === data.child('controllerUid').val() && newData.child('pendingControllerUid').val() === data.child('pendingControllerUid').val()) || (data.child('status').val() === 'pending' && newData.child('status').val() === 'paired' && data.child('pendingControllerUid').val() != null && newData.child('controllerUid').val() === data.child('pendingControllerUid').val() && !newData.child('pendingControllerUid').exists()) || (data.child('status').val() === newData.child('status').val() && newData.child('controllerUid').val() === data.child('controllerUid').val() && newData.child('pendingControllerUid').val() === data.child('pendingControllerUid').val()))) || (data.exists() && data.child('status').val() === 'pending' && data.child('expiresAt').val() > now && data.child('ownerUid').val() !== auth.uid && !data.child('pendingControllerUid').exists() && newData.child('ownerUid').val() === data.child('ownerUid').val() && newData.child('status').val() === data.child('status').val() && newData.child('expiresAt').val() === data.child('expiresAt').val() && newData.child('controllerUid').val() === data.child('controllerUid').val() && newData.child('command').val() === data.child('command').val() && newData.child('pendingControllerUid').val() === auth.uid && newData.getChildrenCount() === data.getChildrenCount() + 1) || (data.exists() && data.child('status').val() === 'paired' && data.child('expiresAt').val() > now && data.child('controllerUid').val() === auth.uid && newData.child('ownerUid').val() === data.child('ownerUid').val() && newData.child('status').val() === data.child('status').val() && newData.child('expiresAt').val() === data.child('expiresAt').val() && newData.child('controllerUid').val() === data.child('controllerUid').val() && newData.child('pendingControllerUid').val() === data.child('pendingControllerUid').val() && newData.child('command').hasChildren(['action', 'seq']) && newData.child('command/action').isString() && newData.child('command/seq').isNumber() && newData.child('command/seq').val() === data.child('command/seq').val() + 1 && newData.getChildrenCount() === data.getChildrenCount())",
+        ".validate": "newData.hasChildren(['ownerUid', 'status', 'expiresAt'])",
+        "ownerUid": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128" },
+        "status": { ".validate": "newData.isString() && (newData.val() === 'pending' || newData.val() === 'paired' || newData.val() === 'closed')" },
+        "expiresAt": { ".validate": "newData.isNumber()" },
+        "controllerUid": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128" },
+        "pendingControllerUid": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 128" },
+        "command": {
+          ".validate": "newData.hasChildren(['action', 'seq']) && newData.getChildrenCount() === 2",
+          "action": { ".validate": "newData.isString() && (newData.val() === 'start' || newData.val() === 'next' || newData.val() === 'back')" },
+          "seq": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1" },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
