@@ -82,7 +82,7 @@ if (!/PAIRING_ENABLED\s*=\s*false/.test(pairingConfig)) {
 }
 
 const tvHtml = readFileSync(resolve(root, "web/tv/index.html"), "utf8");
-if (!/id="tv-qr"/.test(tvHtml) || !/id="approve-phone"/.test(tvHtml)) {
+if (!/id="tv-qr"/.test(tvHtml) || !/id="approve-phone"/.test(tvHtml) || !/id="end-session"/.test(tvHtml)) {
   console.error("TV PAIRING UI CHECK FAILED: QR canvas or approval control is missing");
   failed = true;
 }
