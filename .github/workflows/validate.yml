@@ -48,7 +48,7 @@ jobs:
             const v = report.metadata?.vulnerabilities ?? {};
             console.log("Dependency audit summary:", JSON.stringify(v));
             for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) {
-              console.log(JSON.stringify({package:name,severity:item.severity,isDirect:item.isDirect,range:item.range,fixAvailable:item.fixAvailable}));
+              console.log(JSON.stringify({package:name,severity:item.severity,isDirect:item.isDirect,range:item.range,fixAvailable:item.fixAvailable,via:item.via,effects:item.effects,nodes:item.nodes?.map(node=>node.name)}));
             }
           '
       - name: Test Realtime Database security rules
