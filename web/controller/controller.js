@@ -25,15 +25,15 @@ function setButtonsEnabled(enabled) {
 
 async function startController() {
   setButtonsEnabled(false);
+  if (!PAIRING_ENABLED) {
+    setStatus("واجهة الهاتف جاهزة للمعاينة. الربط الحي غير مفعّل حالياً.");
+    return;
+  }
+
   setStatus("نتثبتوا من هوية الهاتف...");
   const user = await ensureAnonymousAuthentication();
   const serverTimeOffset = await getServerTimeOffset();
   const serverNow = () => Date.now() + serverTimeOffset;
-
-  if (!PAIRING_ENABLED) {
-    setStatus("هوية الهاتف جاهزة. الربط الحي موقوف مؤقتاً إلى حين اعتماد قواعد الحماية على Firebase.");
-    return;
-  }
 
   if (!sessionId || !/^[A-Za-z0-9_-]{32,64}$/.test(sessionId)) {
     setStatus("رمز الربط ناقص أو غير صالح. امسح رمز QR من شاشة التلفزة.");
