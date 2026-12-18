@@ -1,6 +1,6 @@
 # TV LINK — Pairing Design (Phase 0)
 
-Status: design only. This document does not enable pairing or change Firebase.
+Status: draft implementation on branch `phase-0-secure-rtdb-rules`. The rules are not deployed to Firebase; production remains deny-all.
 
 ## Decision
 
