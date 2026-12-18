@@ -20,6 +20,14 @@ after(async () => {
   await env?.cleanup();
 });
 
+async function expectSuccess(label, operation) {
+  try {
+    return await assertSucceeds(operation);
+  } catch (error) {
+    throw new Error(`Expected success failed at: ${label}`, { cause: error });
+  }
+}
+
 function session(expiresAt = Date.now() + 120_000) {
   return { ownerUid: "tv-owner", status: "pending", expiresAt };
 }
@@ -37,24 +45,24 @@ test("TV can create its own short-lived session; another TV cannot read or chang
   await assertSucceeds(get(ref(owner, `sessions/${sessionId}`)));
   await assertFails(get(ref(stranger, `sessions/${sessionId}`)));
   await assertFails(update(ref(stranger, `sessions/${sessionId}`), { status: "closed" }));
-  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
+  await expectSuccess("TV closes session", update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
 });
 
 test("phone request requires TV approval; only approved phone can send allow-listed commands", async () => {
   const owner = env.authenticatedContext("tv-owner").database();
   const phone = env.authenticatedContext("phone-one").database();
   const secondPhone = env.authenticatedContext("phone-two").database();
-  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session()));
-  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-one" }));
+  await expectSuccess("TV creates session", set(ref(owner, `sessions/${sessionId}`), session()));
+  await expectSuccess("phone submits pairing request", update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-one" }));
   await assertFails(update(ref(secondPhone, `sessions/${sessionId}`), { pendingControllerUid: "phone-two" }));
-  await assertSucceeds(get(ref(phone, `sessions/${sessionId}`)));
+  await expectSuccess("requesting phone reads pending session", get(ref(phone, `sessions/${sessionId}`)));
   await assertFails(get(ref(secondPhone, `sessions/${sessionId}`)));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 1 } }));
-  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), {
+  await expectSuccess("TV approves requested phone", update(ref(owner, `sessions/${sessionId}`), {
     status: "paired", controllerUid: "phone-one", pendingControllerUid: null
   }));
-  await assertSucceeds(get(ref(phone, `sessions/${sessionId}`)));
-  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 1 } }));
+  await expectSuccess("approved phone reads paired session", get(ref(phone, `sessions/${sessionId}`)));
+  await expectSuccess("approved phone sends first command", update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 1 } }));
   await assertFails(update(ref(secondPhone, `sessions/${sessionId}`), { command: { action: "back", seq: 2 } }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "reboot", seq: 2 } }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 3 } }));
@@ -62,7 +70,7 @@ test("phone request requires TV approval; only approved phone can send allow-lis
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 2, extra: "not-allowed" } }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { ownerUid: "phone-one" }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { expiresAt: Date.now() + 300_000 }));
-  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 2 } }));
+  await expectSuccess("approved phone sends next sequential command", update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 2 } }));
   await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 3 } }));
 });
