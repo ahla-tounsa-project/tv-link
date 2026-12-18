@@ -13,20 +13,29 @@
     <section class="welcome">
       <p class="eyebrow">غرفة عائلية تفاعلية</p>
       <h1 id="tv-title">التجربة تبدأ مع بعضنا</h1>
-      <p id="tv-message" class="muted">نحضّروا للاتصال بين التلفزة والهاتف.</p>
+      <p id="tv-message" class="muted" role="status">نحضّروا للاتصال بين التلفزة والهاتف.</p>
     </section>
     <section class="pair-card" aria-labelledby="pair-title">
       <div>
         <p class="eyebrow">المرحلة الأولى</p>
         <h2 id="pair-title">ربط الهاتف بالتلفزة</h2>
-        <p class="muted">رمز الربط يظهر هنا بعد تشغيل خدمة الجلسات الآمنة.</p>
+        <p id="pair-help" class="muted">رمز الربط الآمن يظهر هنا بعد تفعيل الجلسات.</p>
+        <p id="pair-code" class="small muted" hidden></p>
       </div>
-      <div class="qr-placeholder" role="img" aria-label="مكان رمز QR">
-        <span>QR</span>
-        <small>غير مفعّل بعد</small>
+      <div id="qr-wrap" class="qr-wrap" hidden>
+        <canvas id="tv-qr" width="220" height="220" aria-label="رمز ربط الهاتف بالتلفزة"></canvas>
+        <small>امسح الرمز بكاميرا الهاتف</small>
       </div>
     </section>
-    <footer><span class="status-dot"></span> نسخة التطوير — الخادم غير مربوط بعد</footer>
+    <section id="approval-card" class="control-card approval-card" hidden>
+      <h2>طلب ربط جديد</h2>
+      <p id="approval-message" class="notice" role="status">ثمّة هاتف يستنّى موافقتك.</p>
+      <div class="approval-actions">
+        <button id="approve-phone" type="button">موافقة</button>
+        <button id="reject-phone" type="button" class="secondary">رفض</button>
+      </div>
+    </section>
+    <footer><span class="status-dot"></span><span id="tv-footer">نسخة التطوير — الربط الآمن قيد التجهيز</span></footer>
   </main>
   <script type="module" src="../shared/tv.js"></script>
 </body>
