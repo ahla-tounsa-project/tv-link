@@ -57,7 +57,14 @@ test("phone request requires TV approval; only approved phone can send allow-lis
   await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 1 } }));
   await assertFails(update(ref(secondPhone, `sessions/${sessionId}`), { command: { action: "back", seq: 2 } }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "reboot", seq: 2 } }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 3 } }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 1.5 } }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 2, extra: "not-allowed" } }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { ownerUid: "phone-one" }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { expiresAt: Date.now() + 300_000 }));
+  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 2 } }));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 3 } }));
 });
 
 test("expired sessions cannot be joined or commanded", async () => {
