@@ -2,49 +2,50 @@
 
 ## Goal
 
-Prove a simple, secure connection between one smart TV and one phone before building any interactive content.
+Prove a simple, secure connection between one compatible smart TV and one phone before building interactive content.
 
-## Current repository state
+## Implemented
 
-- Arabic-first TV display prototype: `web/tv/`
-- Mobile controller prototype: `web/controller/`
-- Shared lightweight styling: `web/shared/`
-- No backend credentials, pairing tokens, or live realtime connection are present.
-- Controller actions are intentionally disabled until the backend and authorization model exist.
+- Arabic-first TV display and mobile controller: `web/tv/` and `web/controller/`.
+- Dedicated Firebase Realtime Database project, separate from Ahla Tounsa and Zad Al-Khair.
+- Firebase anonymous authentication for TV and phone clients.
+- TV-generated 256-bit random session IDs displayed as QR codes.
+- Phone pairing requests require explicit approval on the TV.
+- Exactly one approved phone controls a session at a time. A second phone cannot take over an occupied session.
+- QR request expires after five minutes if it is not paired. Once paired, the session remains active until the TV owner ends it.
+- Ending a session automatically reloads the TV page and creates a fresh QR session.
+- Phone commands are limited to `start`, `next`, and `back`, with sequential command numbers.
+- Firebase rules restrict session access and prevent unauthorized phones from issuing commands.
 
-## Backend decision
+## Verification completed (18 December 2026)
 
-Use a dedicated Firebase project with Realtime Database on the no-cost Spark plan for the initial experiment. This keeps TV LINK independent from the existing Supabase organizations used by other projects.
+### Real-device checks
+- Pairing and command delivery tested between the target Téléfunken Android TV and an Android phone.
+- Session expiry and new QR generation tested.
+- Persistent paired-session wording and behaviour tested.
+- Ending a session and automatically generating a new QR tested successfully.
+- A second phone was tested and the TV rejected its request while the first phone remained paired.
+- Re-pairing after ending the active session succeeded.
 
-Official Spark Realtime Database quotas currently include:
-- 1 GB stored data.
-- 10 GB/month downloads.
-- 100 simultaneous connections.
+### Automated checks
+- GitHub Actions validation passed.
+- Firebase Realtime Database Emulator security suite: 8 tests passed, 0 failed.
+- Tests cover unauthenticated access, TV ownership, approval flow, single-controller enforcement, allowed commands, expiry, protected fields, and session closure.
 
-The free plan caps usage; exceeding a quota can make the affected service unavailable until the quota resets. Never attach a billing account or upgrade to Blaze without explicit owner approval.
+## Current limitations / next checks
 
-## Implementation sequence
+- This is still a web prototype, not a native Android TV application and does not control Android TV system functions or third-party apps.
+- The real-device second-phone rejection has been observed; complete the handoff test by confirming the old phone cannot issue commands after the TV closes its session and approves a new phone.
+- Repeat responsiveness and reconnect checks on the target TV under ordinary home-network conditions.
+- Review dependency audit warnings before considering a public release.
+- No trusted server-side token issuance or server-side rate limiting is deployed. Do not claim either capability.
+- Do not attach Firebase billing or upgrade from Spark without explicit owner approval.
 
-1. Owner creates a separate Firebase project and selects Spark (no billing account).
-2. Enable Realtime Database and choose a region deliberately.
-3. Configure database rules before connecting either client.
-4. Add only the Firebase public web configuration to the client; never add service-account credentials or private keys.
-5. Generate high-entropy, short-lived pairing identifiers on the TV and display them as QR codes.
-6. Require Firebase Authentication and restrict reads/writes to the relevant session path.
-7. Allow only a small, validated command schema; expire sessions using database rules and timestamps.
-8. Connect the TV listener and phone controller.
-9. Test expiry, invalid identifiers, unauthorized reads/writes, reconnects, and responsiveness on the target TV.
+## Security and product boundaries
 
-## Security limits to be explicit about
-
-- Client-generated random pairing identifiers are bearer capabilities: anyone who obtains the live QR code may control that paired session until expiry.
-- Keep identifiers unpredictable, short-lived, and scoped to one session.
-- Do not claim privileged server-side token issuance, strong rate limiting, or abuse prevention until a trusted backend is implemented and verified.
-- Do not put service-account credentials, private keys, or privileged secrets in browser or Android client code.
-- Do not use permanent pairing codes.
-- Reject commands for expired or unpaired sessions.
-- Keep all TV LINK data and credentials separate from other projects.
-
-## Not in Phase 0
-
-Split screen, control of third-party TV apps, non-smart TV support, HDMI adapters, 3D scenes, and heavy effects.
+- The QR contains a high-entropy session identifier. Treat it as private while displayed.
+- Only the TV owner approves a pending phone and closes the session.
+- A paired session is intentionally persistent; its five-minute QR expiry does not end an already paired session.
+- Do not put service-account credentials, private keys, or privileged secrets in client code.
+- Keep TV LINK data and credentials separate from other projects.
+- Out of scope: split screen, controlling third-party TV apps, non-smart TVs, HDMI adapters, 3D scenes, and heavy effects.
