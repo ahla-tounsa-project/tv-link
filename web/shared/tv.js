@@ -20,6 +20,7 @@ const approvalMessage = document.getElementById("approval-message");
 const approveButton = document.getElementById("approve-phone");
 const rejectButton = document.getElementById("reject-phone");
 const footer = document.getElementById("tv-footer");
+const endSessionButton = document.getElementById("end-session");
 
 function setMessage(text) {
   if (message) message.textContent = text;
@@ -69,6 +70,7 @@ async function startTv() {
   });
 
   if (qrWrap) qrWrap.hidden = false;
+  if (endSessionButton) endSessionButton.hidden = false;
   if (pairHelp) pairHelp.textContent = "امسح الرمز بالهاتف. التلفزة لازمها توافق قبل ما يبدأ التحكّم.";
   setMessage("نستناو في طلب ربط من الهاتف...");
   if (footer) footer.textContent = "جلسة آمنة مؤقتة — تنتهي بعد 5 دقائق";
@@ -78,6 +80,7 @@ async function startTv() {
       sessionState = "closed";
       setMessage("جلسة الربط ما عادش موجودة.");
       if (approvalCard) approvalCard.hidden = true;
+      if (endSessionButton) endSessionButton.hidden = true;
       return;
     }
 
@@ -89,6 +92,7 @@ async function startTv() {
       setMessage("انتهت مدة رمز الربط. أعد فتح TV LINK لإنشاء جلسة جديدة.");
       if (approvalCard) approvalCard.hidden = true;
       if (qrWrap) qrWrap.hidden = true;
+      if (endSessionButton) endSessionButton.hidden = true;
       return;
     }
 
@@ -96,6 +100,7 @@ async function startTv() {
       setMessage("تم إنهاء جلسة الربط.");
       if (approvalCard) approvalCard.hidden = true;
       if (qrWrap) qrWrap.hidden = true;
+      if (endSessionButton) endSessionButton.hidden = true;
       return;
     }
 
@@ -121,6 +126,25 @@ async function startTv() {
   }, (error) => {
     console.error("TV LINK session listener:", error);
     setMessage("تعذّر الاتصال بالجلسة. راجع قواعد Firebase قبل إعادة المحاولة.");
+  });
+
+  endSessionButton?.addEventListener("click", async () => {
+    if (sessionState === "closed" || sessionState === "expired") return;
+    endSessionButton.disabled = true;
+    try {
+      await update(sessionRef, { status: "closed" });
+      sessionState = "closed";
+      if (qrWrap) qrWrap.hidden = true;
+      if (approvalCard) approvalCard.hidden = true;
+      endSessionButton.hidden = true;
+      setMessage("تم إنهاء جلسة الربط.");
+      stopListening();
+    } catch (error) {
+      console.error("TV LINK close session:", error);
+      setMessage("تعذّر إنهاء الجلسة. أعد المحاولة.");
+    } finally {
+      endSessionButton.disabled = false;
+    }
   });
 
   approveButton?.addEventListener("click", async () => {
