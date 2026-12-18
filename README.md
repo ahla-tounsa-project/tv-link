@@ -1,15 +1,19 @@
 # TV LINK
 
-TV LINK is a lightweight interactive family-room experience for compatible smart TVs.
+TV LINK is being developed as a global platform connecting smartphones and smart TVs: remote control, interactive TV services, shared experiences, multiplayer games, global communication, learning and innovation.
 
-## Phase 0: prove the connection
+## Complete product direction
 
-The first milestone is deliberately small:
+The full agreed product scope, exclusions, delivery sequence and acceptance rules are documented in [docs/MASTER-PRODUCT-SCOPE.md](docs/MASTER-PRODUCT-SCOPE.md). The first release is intentionally lightweight; the long-term scope is global and modular.
+
+## Current technical baseline
+
+The initial connection prototype supports:
 
 1. The TV displays a temporary QR code for a pairing session.
 2. A phone scans the QR code and opens a mobile web controller.
 3. The controller offers a few simple actions.
-4. An action changes visible content on the TV through TV LINK's own realtime backend.
+4. Phone commands update visible content on the TV through the dedicated realtime backend.
 5. Test pairing, expiry, reconnects, and responsiveness on the target TV.
 
 ## Initial target
@@ -42,8 +46,8 @@ Firebase Realtime Database on Spark currently includes 1 GB stored data, 10 GB/m
 
 ## Development status
 
-- Repository setup completed.
-- Lightweight Arabic-first TV and phone web interface prototypes committed under `web/`.
-- Phase-zero implementation notes are in `docs/PHASE-0.md`.
-- Phone controls remain disabled until the dedicated Firebase project, database rules, and pairing flow are configured and tested.
-- No live QR pairing, realtime connection, APK build, or device compatibility test has been claimed yet.
+- Web QR pairing, phone-to-TV commands, session ending/reconnect and single-active-controller behaviour have been exercised successfully in the web prototype.
+- Android TV WebView wrapper and GitHub Actions build workflow are committed; the debug APK build succeeded.
+- The APK has not yet been installed or tested on the physical TV.
+- Current pairing supports one controller; multi-player rooms and the ten games remain to be implemented.
+- Global communication, shared digital world, learning experiences, innovation lab and intelligent services are part of the agreed product scope, not yet implemented.
