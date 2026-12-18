@@ -1,13 +1,5 @@
 // TV LINK phone controller.
 // It can send commands only after the TV approves this authenticated UID.
-import {
-  ensureAnonymousAuthentication,
-  firebaseDatabase,
-  ref,
-  update,
-  onValue,
-  get
-} from "../shared/firebase-client.js";
 import { PAIRING_ENABLED } from "../shared/pairing-config.js";
 
 const status = document.getElementById("connection-status");
@@ -30,6 +22,7 @@ async function startController() {
     return;
   }
 
+  const { ensureAnonymousAuthentication, firebaseDatabase, ref, update, onValue, get } = await import("../shared/firebase-client.js");
   setStatus("نتثبتوا من هوية الهاتف...");
   const user = await ensureAnonymousAuthentication();
 
