@@ -37,17 +37,17 @@ function createSessionId() {
 }
 
 async function startTv() {
+  if (!PAIRING_ENABLED) {
+    setMessage("معاينة التلفزة جاهزة. الربط الحي غير مفعّل حالياً.");
+    if (pairHelp) pairHelp.textContent = "رمز الربط سيظهر بعد اعتماد إعدادات الحماية وتفعيل الربط.";
+    if (footer) footer.textContent = "نسخة تطوير — الربط الحي غير مفعّل";
+    return;
+  }
+
   setMessage("نتثبتوا من هوية التلفزة...");
   const user = await ensureAnonymousAuthentication();
   const serverTimeOffset = await getServerTimeOffset();
   const serverNow = () => Date.now() + serverTimeOffset;
-
-  if (!PAIRING_ENABLED) {
-    setMessage("هوية التلفزة جاهزة. ربط الهاتف موقوف مؤقتاً إلى حين اعتماد قواعد الحماية على Firebase.");
-    if (pairHelp) pairHelp.textContent = "رمز الربط سيظهر بعد تفعيل الجلسات الآمنة.";
-    if (footer) footer.textContent = "نسخة تطوير — الربط الحي غير مفعّل";
-    return;
-  }
 
   const sessionId = createSessionId();
   const sessionRef = ref(firebaseDatabase, `sessions/${sessionId}`);
