@@ -1,11 +1,8 @@
 name: Publish TV LINK preview
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "web/**"
-      - ".github/workflows/pages.yml"
+  # Public deployment is manual only. Review the exact preview and obtain
+  # the owner's explicit approval before running this workflow.
   workflow_dispatch:
 
 permissions:
