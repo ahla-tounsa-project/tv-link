@@ -76,6 +76,17 @@ try {
   failed = true;
 }
 
+const tvClient = readFileSync(resolve(root, "web/shared/tv.js"), "utf8");
+const controllerClient = readFileSync(resolve(root, "web/controller/controller.js"), "utf8");
+if (/^import\\s+.*firebase-client/m.test(tvClient) || !tvClient.includes('await import("./firebase-client.js")')) {
+  console.error("SAFETY CHECK FAILED: TV Firebase client must load lazily only inside the live-pairing path");
+  failed = true;
+}
+if (/^import\\s+.*firebase-client/m.test(controllerClient) || !controllerClient.includes('await import("../shared/firebase-client.js")')) {
+  console.error("SAFETY CHECK FAILED: phone Firebase client must load lazily only inside the live-pairing path");
+  failed = true;
+}
+
 const pairingConfig = readFileSync(resolve(root, "web/shared/pairing-config.js"), "utf8");
 if (!/PAIRING_ENABLED\s*=\s*false/.test(pairingConfig)) {
   console.error("SAFETY CHECK FAILED: live pairing must remain disabled until production rules are deployed");
