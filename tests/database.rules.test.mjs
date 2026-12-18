@@ -63,10 +63,14 @@ test("expired sessions cannot be joined or commanded", async () => {
   const phone = env.authenticatedContext("phone-expired").database();
   await env.withSecurityRulesDisabled(async (context) => {
     await set(ref(context.database(), `sessions/${sessionId}`), {
-      ownerUid: "tv-expired", status: "pending", expiresAt: Date.now() - 1
+      ownerUid: "tv-expired", status: "pending", expiresAt: Date.now() - 1,
+      pendingControllerUid: "phone-expired"
     });
   });
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-expired" }));
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), {
+    status: "paired", controllerUid: "phone-expired", pendingControllerUid: null
+  }));
   await assertSucceeds(get(ref(owner, `sessions/${sessionId}`)));
 });
 
