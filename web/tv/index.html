@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
   <title>TV LINK — شاشة التلفزة</title>
-  <link rel="stylesheet" href="../shared/style.css?v=20261218-4">
+  <link rel="stylesheet" href="../shared/style.css?v=20261218-5">
 </head>
 <body class="tv-page">
   <main class="tv-shell">
@@ -29,6 +29,15 @@
         <article class="service-item" data-tv-item="2"><span>03</span><h3>الخدمات</h3><p>مركز خدمات التلفزة</p></article>
         <article class="service-item" data-tv-item="3"><span>04</span><h3>اكتشف العالم</h3><p>معرفة وثقافة واستكشاف</p></article>
       </div>
+    </section>
+    <section id="quiz-panel" class="quiz-panel" hidden aria-labelledby="quiz-title">
+      <div class="quiz-topline"><p class="eyebrow">لعبة الأسئلة السريعة</p><p id="quiz-meta" class="small muted">السؤال 1 من 5</p></div>
+      <h2 id="quiz-title">استعدّ للتحدّي</h2>
+      <p id="quiz-question" class="quiz-question"></p>
+      <div id="quiz-answers" class="quiz-answers" aria-label="الإجابات الممكنة"></div>
+      <p id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite">اختار إجابة من الهاتف واضغط اختيار.</p>
+      <p id="quiz-score" class="small muted">النقاط: 0</p>
+      <p class="small muted">الهاتف: الأسهم للاختيار، زر اختيار للإجابة، التالي للسؤال الموالي، الرئيسية للخروج.</p>
     </section>
     <section class="pair-card" aria-labelledby="pair-title">
       <div>
@@ -55,7 +64,7 @@
     </section>
     <footer><span class="status-dot"></span><span id="tv-footer">نسخة التطوير — الربط الآمن قيد التجهيز</span></footer>
   </main>
-  <script type="module" src="../shared/tv.js?v=20261218-4"></script>
+  <script type="module" src="../shared/tv.js?v=20261218-5"></script>
   <script src="../shared/pwa.js" defer></script>
 </body>
 </html>
