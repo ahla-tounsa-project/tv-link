@@ -36,15 +36,15 @@ function createSessionId() {
 }
 
 async function startTv() {
-  setMessage("نتثبتوا من هوية التلفزة...");
-  const user = await ensureAnonymousAuthentication();
-
   if (!PAIRING_ENABLED) {
-    setMessage("هوية التلفزة جاهزة. ربط الهاتف موقوف مؤقتاً إلى حين اعتماد قواعد الحماية على Firebase.");
-    if (pairHelp) pairHelp.textContent = "رمز الربط سيظهر بعد تفعيل الجلسات الآمنة.";
-    if (footer) footer.textContent = "نسخة تطوير — الربط الحي غير مفعّل";
+    setMessage("معاينة TV LINK جاهزة. الربط الحي موقوف مؤقتاً إلى حين اعتماد قواعد الحماية على Firebase.");
+    if (pairHelp) pairHelp.textContent = "هذه معاينة للواجهة فقط؛ رمز الربط سيظهر بعد إكمال إعداد الجلسات الآمنة.";
+    if (footer) footer.textContent = "نسخة معاينة — الربط الحي غير مفعّل";
     return;
   }
+
+  setMessage("نتثبتوا من هوية التلفزة...");
+  const user = await ensureAnonymousAuthentication();
 
   const sessionId = createSessionId();
   const sessionRef = ref(firebaseDatabase, `sessions/${sessionId}`);
