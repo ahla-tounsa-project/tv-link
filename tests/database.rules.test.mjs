@@ -76,7 +76,7 @@ test("phone request requires TV approval; only approved phone can send allow-lis
 });
 
 test("TV can decline a phone request and accept a different phone", async () => {
-  const owner = env.authenticatedContext("tv-owner-decline").database();
+  const owner = env.authenticatedContext("tv-owner").database();
   const firstPhone = env.authenticatedContext("phone-declined").database();
   const nextPhone = env.authenticatedContext("phone-approved").database();
   await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session()));
