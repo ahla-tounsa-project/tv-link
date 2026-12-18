@@ -83,6 +83,7 @@ test("TV can decline a phone request and accept a different phone", async () => 
   await assertSucceeds(update(ref(firstPhone, `sessions/${sessionId}`), { pendingControllerUid: "phone-declined" }));
   await expectSuccess("TV declines request but keeps session pending", update(ref(owner, `sessions/${sessionId}`), { pendingControllerUid: null }));
   await assertSucceeds(get(ref(owner, `sessions/${sessionId}`)));
+  await assertFails(get(ref(firstPhone, `sessions/${sessionId}`)));
   await expectSuccess("another phone can request after decline", update(ref(nextPhone, `sessions/${sessionId}`), { pendingControllerUid: "phone-approved" }));
   await expectSuccess("TV approves the next phone", update(ref(owner, `sessions/${sessionId}`), {
     status: "paired", controllerUid: "phone-approved", pendingControllerUid: null
