@@ -16,6 +16,7 @@ const required = [
   "docs/PHASE-0.md",
   "docs/FIREBASE-SETUP.md",
   "docs/AUTH-SETUP.md",
+  "docs/CLIENT-SMOKE-TEST.md",
   "database.rules.json",
   "firebase.json",
   "tests/database.rules.test.mjs"
