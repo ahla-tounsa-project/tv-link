@@ -45,6 +45,7 @@ test("phone request requires TV approval; only approved phone can send allow-lis
   const secondPhone = env.authenticatedContext("phone-two").database();
   await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session()));
   await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-one" }));
+  await assertFails(update(ref(secondPhone, `sessions/${sessionId}`), { pendingControllerUid: "phone-two" }));
   await assertSucceeds(get(ref(phone, `sessions/${sessionId}`)));
   await assertFails(get(ref(secondPhone, `sessions/${sessionId}`)));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 1 } }));
@@ -88,4 +89,5 @@ test("unknown session fields and invalid expiry windows are rejected", async () 
   const owner = env.authenticatedContext("tv-invalid").database();
   await assertFails(set(ref(owner, `sessions/${sessionId}`), { ...session(), surprise: true }));
   await assertFails(set(ref(owner, `sessions/${sessionId}`), session(Date.now() + 600_000)));
+  await assertFails(set(ref(owner, "sessions/short"), session()));
 });
