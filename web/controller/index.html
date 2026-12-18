@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
   <title>TV LINK — تحكّم الهاتف</title>
-  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="../shared/style.css?v=20261218-4">
 </head>
 <body class="controller-page">
   <main class="controller-shell">
@@ -18,13 +18,21 @@
     <section class="welcome">
       <p class="eyebrow">الهاتف هو جهاز التحكّم</p>
       <h1>مرحبا بيك</h1>
-      <p class="muted">تحكّم بسيط في التجربة المعروضة على التلفزة.</p>
+      <p class="muted">تنقّل في واجهة التلفزة واختار الخدمة من هاتفك.</p>
     </section>
     <section class="control-card">
       <h2>أزرار التحكّم</h2>
       <p class="notice" id="connection-status" role="status">نتثبتوا من هوية الهاتف...</p>
       <p class="small muted" id="session-countdown" aria-live="off"></p>
+      <div class="remote-pad" aria-label="أزرار التنقّل في التلفزة">
+        <button type="button" data-action="up" aria-label="أعلى" disabled>▲</button>
+        <button type="button" data-action="left" aria-label="يسار" disabled>◀</button>
+        <button type="button" data-action="select" disabled>اختيار</button>
+        <button type="button" data-action="right" aria-label="يمين" disabled>▶</button>
+        <button type="button" data-action="down" aria-label="أسفل" disabled>▼</button>
+      </div>
       <div class="controls">
+        <button id="command-home" type="button" data-action="home" class="secondary" disabled>الرئيسية</button>
         <button id="command-start" type="button" data-action="start" disabled>ابدأ</button>
         <button id="command-next" type="button" data-action="next" disabled>التالي</button>
         <button id="command-back" type="button" data-action="back" disabled>رجوع</button>
