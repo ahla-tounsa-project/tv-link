@@ -67,6 +67,8 @@ async function startController() {
     }
 
     currentData = snapshot.val();
+    if (expiryTimer !== null) window.clearTimeout(expiryTimer);
+    if (countdownInterval !== null) { window.clearInterval(countdownInterval); countdownInterval = null; }
     if (Date.now() >= currentData.expiresAt) {
       paired = false;
       setButtonsEnabled(false);
@@ -78,7 +80,7 @@ async function startController() {
 
     // Disable controls at the actual expiry time even if Firebase sends no
     // further database event. The session's server rules remain authoritative.
-    if (countdownInterval === null && Number.isFinite(currentData.expiresAt)) {
+    if (Number.isFinite(currentData.expiresAt)) {
       const updateCountdown = () => {
         const remaining = Math.max(0, currentData.expiresAt - Date.now());
         const minutes = Math.floor(remaining / 60000);
@@ -95,7 +97,7 @@ async function startController() {
       countdownInterval = window.setInterval(updateCountdown, 1000);
     }
 
-    if (expiryTimer === null && Number.isFinite(currentData.expiresAt)) {
+    if (Number.isFinite(currentData.expiresAt)) {
       const remainingMs = Math.max(0, currentData.expiresAt - Date.now());
       expiryTimer = window.setTimeout(() => {
         paired = false;
