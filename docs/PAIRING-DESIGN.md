@@ -1,10 +1,10 @@
 # TV LINK — Pairing Design (Phase 0)
 
-Status: reviewed rules are merged into `main` and emulator-tested. The browser pairing client is on `phase-0-client-pairing-preview` and remains disabled; production Firebase rules remain deny-all.
+Status: the reviewed rules and the gated browser pairing client are merged into `main`. The client remains disabled by `PAIRING_ENABLED = false`; production Firebase rules remain deny-all and have not been deployed.
 
 ## Decision
 
-Keep the first experiment on the dedicated TV LINK Firebase project and Realtime Database Spark plan. Do not use Cloudflare, Supabase, or services belonging to Ahla Tounsa or Zad Alkhair. Keep the database rules closed until a complete ruleset has been reviewed and tested.
+Keep the first experiment on the dedicated TV LINK Firebase project and Realtime Database Spark plan. Do not use Cloudflare, Supabase, or services belonging to Ahla Tounsa or Zad Alkhair. Keep the database rules closed until the complete ruleset is deliberately deployed after review.
 
 The current browser clients use Firebase Anonymous Authentication. An anonymous UID identifies an installation/session for access-control checks; it does not prove a person's identity and must not be treated as a trusted secret.
 
@@ -17,9 +17,9 @@ The current browser clients use Firebase Anonymous Authentication. An anonymous 
 5. After approval, the TV and the one approved phone UID may exchange only the small, documented command/state fields needed for the demo.
 6. The TV can end the session at any time. The session must also become unusable after its short expiry, even if stale data remains stored.
 
-## Data model proposal (not deployed)
+## Data model
 
-Use one session record under a dedicated TV LINK namespace. Conceptual fields:
+Use one session record under a dedicated TV LINK namespace. Fields:
 
 - `ownerUid`: anonymous UID of the TV that created the session; immutable after creation.
 - `status`: `pending`, `paired`, or `closed`.
@@ -30,7 +30,7 @@ Use one session record under a dedicated TV LINK namespace. Conceptual fields:
 
 Do not store personal details, phone numbers, contact lists, or unrelated device data.
 
-## Authorization requirements before implementation
+## Authorization requirements
 
 - Deny all reads and writes by default.
 - Require Firebase Authentication for every permitted operation.
@@ -54,9 +54,7 @@ Do not store personal details, phone numbers, contact lists, or unrelated device
 - Realtime Database expiry checks can deny access after expiry, but stale records are not automatically deleted just because they expired. Cleanup is a separate operational concern.
 - If stronger abuse prevention, reliable one-time code issuance, or automated cleanup becomes necessary, pause and obtain explicit approval before introducing any trusted backend or paid service.
 
-## Test gate before enabling any writes
-
-Create and review the complete Realtime Database Security Rules first. Then test with separate TV and phone installations:
+## Test gate before enabling live writes
 
 1. Unauthenticated read and write are denied.
 2. A different TV UID cannot read, modify, approve, or close another TV's session.
@@ -69,8 +67,8 @@ Create and review the complete Realtime Database Security Rules first. Then test
 9. Reconnects do not silently restore an expired or closed session.
 10. The TV remains responsive on the target Téléfunken device.
 
-Do not enable the prototype controls or advertise live pairing until every applicable test passes.
+Do not enable live pairing or advertise it as ready until every applicable test passes.
 
 ## Current state
 
-This is a design note only. It does not modify Firebase, open database rules, enable QR pairing, or enable controller actions. The existing disabled controls and deny-all database rules should remain unchanged.
+The pairing client is committed to `main`, but its live feature gate remains off. The production database remains deny-all. No live QR pairing, realtime command, or physical-device compatibility test has been completed.
