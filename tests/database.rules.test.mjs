@@ -28,8 +28,8 @@ async function expectSuccess(label, operation) {
   }
 }
 
-function session(expiresAt = Date.now() + 120_000) {
-  return { ownerUid: "tv-owner", status: "pending", expiresAt };
+function session(expiresAt = Date.now() + 120_000, ownerUid = "tv-owner") {
+  return { ownerUid, status: "pending", expiresAt };
 }
 
 test("unauthenticated access is denied", async () => {
@@ -153,7 +153,7 @@ test("owner and phone cannot rewrite protected session identity or lifecycle fie
 test("closed sessions cannot be reopened or joined again", async () => {
   const owner = env.authenticatedContext("tv-closed").database();
   const phone = env.authenticatedContext("phone-after-close").database();
-  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session()));
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session(Date.now() + 120_000, "tv-closed")));
   await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
   await assertFails(update(ref(owner, `sessions/${sessionId}`), { status: "pending" }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-after-close" }));
@@ -164,7 +164,7 @@ test("TV cannot approve without a pending request or replace an approved control
   const owner = env.authenticatedContext("tv-owner-guard").database();
   const phone = env.authenticatedContext("phone-owner-guard").database();
   const otherPhone = env.authenticatedContext("phone-other-guard").database();
-  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session()));
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session(Date.now() + 120_000, "tv-owner-guard")));
   await assertFails(update(ref(owner, `sessions/${sessionId}`), {
     status: "paired", controllerUid: "phone-owner-guard", pendingControllerUid: null
   }));
