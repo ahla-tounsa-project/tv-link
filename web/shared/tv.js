@@ -13,6 +13,8 @@ const approveButton = document.getElementById("approve-phone");
 const rejectButton = document.getElementById("reject-phone");
 const footer = document.getElementById("tv-footer");
 const endSessionButton = document.getElementById("end-session");
+const countdown = document.getElementById("session-countdown");
+const renewButton = document.getElementById("renew-session");
 
 function setMessage(text) {
   if (message) message.textContent = text;
@@ -42,6 +44,7 @@ async function startTv() {
   const sessionId = createSessionId();
   const sessionRef = ref(firebaseDatabase, `sessions/${sessionId}`);
   const expiresAt = Date.now() + SESSION_LIFETIME_MS;
+  let countdownTimer = null;
   let pendingControllerUid = null;
   let lastCommandSeq = 0;
   let sessionState = "pending";
@@ -64,9 +67,32 @@ async function startTv() {
 
   if (qrWrap) qrWrap.hidden = false;
   if (endSessionButton) endSessionButton.hidden = false;
+  if (renewButton) renewButton.hidden = true;
+  if (countdown) countdown.hidden = false;
   if (pairHelp) pairHelp.textContent = "امسح الرمز بالهاتف. التلفزة لازمها توافق قبل ما يبدأ التحكّم.";
   setMessage("نستناو في طلب ربط من الهاتف...");
-  if (footer) footer.textContent = "جلسة آمنة مؤقتة — تنتهي بعد 5 دقائق";
+  if (footer) footer.textContent = "جلسة آمنة مؤقتة";
+
+  const updateCountdown = () => {
+    const remaining = Math.max(0, expiresAt - Date.now());
+    const minutes = Math.floor(remaining / 60000);
+    const seconds = Math.floor((remaining % 60000) / 1000);
+    if (countdown) countdown.textContent = remaining > 0
+      ? `الوقت المتبقي: ${minutes}:${String(seconds).padStart(2, "0")}`
+      : "انتهت صلاحية الجلسة.";
+    if (remaining === 0 && sessionState !== "closed") {
+      sessionState = "expired";
+      setMessage("انتهت مدة رمز الربط. أنشئ جلسة جديدة للمتابعة.");
+      if (approvalCard) approvalCard.hidden = true;
+      if (qrWrap) qrWrap.hidden = true;
+      if (endSessionButton) endSessionButton.hidden = true;
+      if (renewButton) renewButton.hidden = false;
+      if (countdownTimer !== null) window.clearInterval(countdownTimer);
+    }
+  };
+  updateCountdown();
+  countdownTimer = window.setInterval(updateCountdown, 1000);
+  renewButton?.addEventListener("click", () => window.location.reload());
 
   const stopListening = onValue(sessionRef, (snapshot) => {
     if (!snapshot.exists()) {
@@ -74,6 +100,7 @@ async function startTv() {
       setMessage("جلسة الربط ما عادش موجودة.");
       if (approvalCard) approvalCard.hidden = true;
       if (endSessionButton) endSessionButton.hidden = true;
+      if (countdownTimer !== null) window.clearInterval(countdownTimer);
       return;
     }
 
@@ -177,15 +204,7 @@ async function startTv() {
     }
   });
 
-  window.setTimeout(() => {
-    if (Date.now() >= expiresAt && sessionState !== "closed") {
-      sessionState = "expired";
-      setMessage("انتهت مدة رمز الربط. أعد فتح TV LINK لإنشاء جلسة جديدة.");
-      if (approvalCard) approvalCard.hidden = true;
-      if (qrWrap) qrWrap.hidden = true;
-      stopListening();
-    }
-  }, SESSION_LIFETIME_MS + 1000);
+
 }
 
 startTv().catch((error) => {
