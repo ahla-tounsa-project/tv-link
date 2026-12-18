@@ -51,9 +51,9 @@ Do not attach a billing account or upgrade to Blaze without explicit owner appro
 
 ## Clock and expiry caveat
 
-- The TV currently calculates `expiresAt` with its local `Date.now()`; the phone and TV also use their local clocks for UI countdown/expiry messages.
-- Realtime Database security rules compare expiry against server-side `now`. Device clock skew can therefore make the UI display an expired/active state that differs from the database's authoritative decision.
-- The rules remain authoritative for access, but the client-side clock discrepancy has not yet been resolved. Before enabling live pairing, use a server-authoritative time strategy or explicitly validate a safe clock-skew design, then add tests for it. Do not treat the current local countdown as a security control.
+- The TV and phone obtain Firebase Realtime Database's `.info/serverTimeOffset` and calculate an estimated server time as `Date.now() + offset` for session creation and UI expiry checks.
+- Realtime Database security rules remain authoritative and compare expiry against server-side `now`; the client offset is only for consistent session timestamps and UI behavior, not an authorization control.
+- The offset is a point-in-time estimate and may vary with network conditions or drift during a session. If it cannot be read or is invalid, client initialization fails closed. Re-check this behavior on the target TV and phone before enabling live pairing.
 
 ## CI and verification
 
