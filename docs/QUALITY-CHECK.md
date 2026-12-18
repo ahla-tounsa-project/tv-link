@@ -39,3 +39,10 @@ Last reviewed: 2026-12-18
 - Do not weaken database rules to make a demo work.
 - Keep public Pages deployment manual. Do not publish a public release without the owner's explicit approval.
 - Do not attach Firebase billing without the owner's explicit approval.
+
+## First playable game — implementation status
+- Added a five-question general-knowledge quiz to the TV screen.
+- The phone controls answer selection through the existing approved remote commands; Select/Start submits an answer, Next advances only after an answer, and Home/Back exits to the TV services hub.
+- The TV shows four choices, correct/incorrect feedback, short explanations and the final score.
+- This is currently a single-controller local quiz prototype. It is not yet a multi-player room game and has not been tested on the physical TV.
+- Latest quiz changes require the current GitHub Actions validation and Firebase rules test to pass before this milestone is marked automated-tested.
