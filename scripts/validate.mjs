@@ -52,7 +52,7 @@ for (const file of jsFiles) {
   }
 }
 
-const controllerHtml = readFileSync(resolve(root, "web/controller/index.html"), "utf8");
+const rules = JSON.parse(readFileSync(resolve(root, "database.rules.json"), "utf8"));\nconst rootRules = rules.rules ?? {};\nif (rootRules[".read"] !== false || rootRules[".write"] !== false) {\n  console.error("SAFETY CHECK FAILED: database root must deny reads and writes by default");\n  failed = true;\n}\nif (!rootRules.sessions || !rootRules.sessions["$sessionId"] || !String(rootRules.sessions["$sessionId"][".write"] ?? "").includes("auth != null")) {\n  console.error("SAFETY CHECK FAILED: session writes must require authentication");\n  failed = true;\n}\n\nconst controllerHtml = readFileSync(resolve(root, "web/controller/index.html"), "utf8");
 if (!/type="module" src="controller\.js"/.test(controllerHtml)) {
   console.error("CONTROLLER MODULE SCRIPT NOT FOUND INSIDE EXPECTED HTML");
   failed = true;
