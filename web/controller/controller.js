@@ -5,6 +5,7 @@ import { PAIRING_ENABLED } from "../shared/pairing-config.js";
 const status = document.getElementById("connection-status");
 const buttons = Array.from(document.querySelectorAll("[data-action]"));
 const sessionId = new URLSearchParams(window.location.search).get("session");
+const countdown = document.getElementById("session-countdown");
 
 function setStatus(text) {
   if (status) status.textContent = text;
@@ -54,11 +55,13 @@ async function startController() {
   let commandBusy = false;
   let paired = false;
   let expiryTimer = null;
+  let countdownInterval = null;
 
   onValue(sessionRef, (snapshot) => {
     if (!snapshot.exists()) {
       paired = false;
       setButtonsEnabled(false);
+      if (countdownInterval !== null) window.clearInterval(countdownInterval);
       setStatus("جلسة الربط لم تعد موجودة.");
       return;
     }
@@ -67,13 +70,31 @@ async function startController() {
     if (Date.now() >= currentData.expiresAt) {
       paired = false;
       setButtonsEnabled(false);
-      setStatus("انتهت مدة جلسة الربط. ارجع للتلفزة وامسح رمزاً جديداً.");
+      if (countdownInterval !== null) window.clearInterval(countdownInterval);
+      setStatus("انتهت مدة جلسة الربط. ارجع للتلفزة وأنشئ جلسة جديدة.");
       if (expiryTimer !== null) window.clearTimeout(expiryTimer);
       return;
     }
 
     // Disable controls at the actual expiry time even if Firebase sends no
     // further database event. The session's server rules remain authoritative.
+    if (countdownInterval === null && Number.isFinite(currentData.expiresAt)) {
+      const updateCountdown = () => {
+        const remaining = Math.max(0, currentData.expiresAt - Date.now());
+        const minutes = Math.floor(remaining / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+        if (countdown) countdown.textContent = remaining > 0
+          ? `الوقت المتبقي للجلسة: ${minutes}:${String(seconds).padStart(2, "0")}`
+          : "انتهت صلاحية الجلسة.";
+        if (remaining === 0 && countdownInterval !== null) {
+          window.clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+      };
+      updateCountdown();
+      countdownInterval = window.setInterval(updateCountdown, 1000);
+    }
+
     if (expiryTimer === null && Number.isFinite(currentData.expiresAt)) {
       const remainingMs = Math.max(0, currentData.expiresAt - Date.now());
       expiryTimer = window.setTimeout(() => {
