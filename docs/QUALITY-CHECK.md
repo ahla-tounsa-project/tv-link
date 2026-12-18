@@ -16,6 +16,7 @@
 - Anonymous sign-in and the GitHub Pages authorized domain have not been independently verified in a live browser during this review.
 - QR rendering through the external QR library has not been tested on the physical TV browser.
 - No live TV-to-phone pairing session or realtime command has been run.
+- A step-by-step real-device smoke-test checklist is documented in `docs/CLIENT-SMOKE-TEST.md`.
 - No test has been performed on the physical Téléfunken TV or Android phone.
 
 ## Security decision
