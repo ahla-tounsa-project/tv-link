@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "TV LINK — شاشة التلفزة",
+  "short_name": "TV LINK TV",
+  "description": "شاشة TV LINK لربط الهاتف بالتلفزة الذكية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "../shared/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
