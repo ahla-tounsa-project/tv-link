@@ -160,6 +160,20 @@ test("closed sessions cannot be reopened or joined again", async () => {
   await assertFails(get(ref(phone, `sessions/${sessionId}`)));
 });
 
+test("approved controller cannot read a closed session", async () => {
+  const owner = env.authenticatedContext("tv-read-closed").database();
+  const phone = env.authenticatedContext("phone-read-closed").database();
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session(Date.now() + 120_000, "tv-read-closed")));
+  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-read-closed" }));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), {
+    status: "paired", controllerUid: "phone-read-closed", pendingControllerUid: null
+  }));
+  await assertSucceeds(get(ref(phone, `sessions/${sessionId}`)));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
+  await assertFails(get(ref(phone, `sessions/${sessionId}`)));
+  await assertSucceeds(get(ref(owner, `sessions/${sessionId}`)));
+});
+
 test("TV cannot approve without a pending request or replace an approved controller", async () => {
   const owner = env.authenticatedContext("tv-owner-guard").database();
   const phone = env.authenticatedContext("phone-owner-guard").database();
