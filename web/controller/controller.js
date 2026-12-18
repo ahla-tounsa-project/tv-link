@@ -144,7 +144,7 @@ async function startController() {
       if (!paired || !currentData || commandBusy) return;
 
       const action = button.dataset.action;
-      if (!["start", "next", "back"].includes(action)) return;
+      if (!["start", "next", "back", "up", "down", "left", "right", "select", "home"].includes(action)) return;
 
       const nextSeq = Number(currentData.command?.seq || 0) + 1;
       commandBusy = true;
