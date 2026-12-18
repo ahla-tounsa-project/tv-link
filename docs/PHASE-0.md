@@ -66,7 +66,7 @@ Do not attach a billing account or upgrade to Blaze without explicit owner appro
 1. Keep the Firebase project dedicated to TV LINK and on Spark unless the owner explicitly approves a change.
 2. Review and test database rules in CI before any production deployment.
 3. Verify Anonymous Authentication configuration in Firebase Console before a device test.
-4. Resolve the client/server clock-skew issue and review pairing abuse limits.
+4. Validate the Firebase server-time offset behavior on real devices and review pairing abuse limits.
 5. Verify hosting paths, HTTPS delivery, and QR scanning on the target TV.
 6. Only after explicit owner approval, deploy reviewed rules and enable live pairing.
 7. Test with the phone and TV on the same phone hotspot: pairing, approval/decline, commands, expiry, close, reconnect, unauthorized access, and responsiveness.
