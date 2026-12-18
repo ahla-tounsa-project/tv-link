@@ -6,7 +6,8 @@ import {
   ref,
   update,
   onValue,
-  get
+  get,
+  getServerTimeOffset
 } from "../shared/firebase-client.js";
 import { PAIRING_ENABLED } from "../shared/pairing-config.js";
 
@@ -26,6 +27,8 @@ async function startController() {
   setButtonsEnabled(false);
   setStatus("نتثبتوا من هوية الهاتف...");
   const user = await ensureAnonymousAuthentication();
+  const serverTimeOffset = await getServerTimeOffset();
+  const serverNow = () => Date.now() + serverTimeOffset;
 
   if (!PAIRING_ENABLED) {
     setStatus("هوية الهاتف جاهزة. الربط الحي موقوف مؤقتاً إلى حين اعتماد قواعد الحماية على Firebase.");
@@ -70,7 +73,7 @@ async function startController() {
     }
 
     currentData = snapshot.val();
-    if (Date.now() >= currentData.expiresAt) {
+    if (serverNow() >= currentData.expiresAt) {
       paired = false;
       setButtonsEnabled(false);
       setStatus("انتهت مدة جلسة الربط. ارجع للتلفزة وامسح رمزاً جديداً.");
@@ -81,7 +84,7 @@ async function startController() {
     // Disable controls at the actual expiry time even if Firebase sends no
     // further database event. The session's server rules remain authoritative.
     if (expiryTimer === null && Number.isFinite(currentData.expiresAt)) {
-      const remainingMs = Math.max(0, currentData.expiresAt - Date.now());
+      const remainingMs = Math.max(0, currentData.expiresAt - serverNow());
       expiryTimer = window.setTimeout(() => {
         paired = false;
         setButtonsEnabled(false);
@@ -123,7 +126,7 @@ async function startController() {
   for (const button of buttons) {
     button.addEventListener("click", async () => {
       if (!paired || !currentData || commandBusy) return;
-      if (Date.now() >= currentData.expiresAt) {
+      if (serverNow() >= currentData.expiresAt) {
         paired = false;
         setButtonsEnabled(false);
         setStatus("انتهت مدة جلسة الربط.");

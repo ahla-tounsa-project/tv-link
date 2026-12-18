@@ -28,8 +28,8 @@ async function expectSuccess(label, operation) {
   }
 }
 
-function session(expiresAt = Date.now() + 120_000) {
-  return { ownerUid: "tv-owner", status: "pending", expiresAt };
+function session(expiresAt = Date.now() + 120_000, ownerUid = "tv-owner") {
+  return { ownerUid, status: "pending", expiresAt };
 }
 
 test("unauthenticated access is denied", async () => {
@@ -108,6 +108,8 @@ test("expired sessions cannot be joined or commanded", async () => {
     });
   });
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-expired" }));
+  await assertFails(get(ref(phone, `sessions/${sessionId}`)));
+  await assertFails(get(ref(phone, `sessions/${expiredPairedId}`)));
   await assertFails(update(ref(owner, `sessions/${sessionId}`), {
     status: "paired", controllerUid: "phone-expired", pendingControllerUid: null
   }));
@@ -147,4 +149,57 @@ test("owner and phone cannot rewrite protected session identity or lifecycle fie
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { expiresAt: Date.now() + 240_000 }));
   await assertFails(update(ref(stranger, `sessions/${sessionId}`), { pendingControllerUid: "phone-two" }));
   await assertFails(update(ref(stranger, `sessions/${sessionId}`), { status: "closed" }));
+});
+
+
+test("closed sessions cannot be reopened or joined again", async () => {
+  const owner = env.authenticatedContext("tv-closed").database();
+  const phone = env.authenticatedContext("phone-after-close").database();
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session(Date.now() + 120_000, "tv-closed")));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), { status: "pending" }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-after-close" }));
+  await assertFails(get(ref(phone, `sessions/${sessionId}`)));
+});
+
+test("approved controller cannot read a closed session", async () => {
+  const owner = env.authenticatedContext("tv-read-closed").database();
+  const phone = env.authenticatedContext("phone-read-closed").database();
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session(Date.now() + 120_000, "tv-read-closed")));
+  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-read-closed" }));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), {
+    status: "paired", controllerUid: "phone-read-closed", pendingControllerUid: null
+  }));
+  await assertSucceeds(get(ref(phone, `sessions/${sessionId}`)));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
+  await assertFails(get(ref(phone, `sessions/${sessionId}`)));
+  await assertSucceeds(get(ref(owner, `sessions/${sessionId}`)));
+});
+
+test("TV cannot approve without a pending request or replace an approved controller", async () => {
+  const owner = env.authenticatedContext("tv-owner-guard").database();
+  const phone = env.authenticatedContext("phone-owner-guard").database();
+  const otherPhone = env.authenticatedContext("phone-other-guard").database();
+  await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session(Date.now() + 120_000, "tv-owner-guard")));
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), {
+    status: "paired", controllerUid: "phone-owner-guard", pendingControllerUid: null
+  }));
+  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-owner-guard" }));
+  await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), {
+    status: "paired", controllerUid: "phone-owner-guard", pendingControllerUid: null
+  }));
+  await assertFails(update(ref(owner, `sessions/${sessionId}`), {
+    controllerUid: "phone-other-guard"
+  }));
+  await assertFails(update(ref(otherPhone, `sessions/${sessionId}`), {
+    pendingControllerUid: "phone-other-guard"
+  }));
+});
+
+test("authenticated users cannot read or write at the database root or outside sessions", async () => {
+  const db = env.authenticatedContext("authenticated-user").database();
+  await assertFails(get(ref(db, "/")));
+  await assertFails(set(ref(db, "/"), { sessions: {} }));
+  await assertFails(get(ref(db, "unrelated/private")));
+  await assertFails(set(ref(db, "unrelated/private"), { value: "nope" }));
 });

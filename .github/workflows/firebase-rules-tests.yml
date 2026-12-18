@@ -1,0 +1,46 @@
+name: Firebase database rules tests
+
+on:
+  pull_request:
+    paths:
+      - "database.rules.json"
+      - "tests/**"
+      - "package.json"
+      - "web/shared/**"
+      - "web/tv/**"
+      - "web/controller/**"
+      - "docs/PHASE-0.md"
+      - ".github/workflows/firebase-rules-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "database.rules.json"
+      - "tests/**"
+      - "package.json"
+      - ".github/workflows/firebase-rules-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rules-tests:
+    name: Validate Realtime Database security rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Java for Firebase Emulator
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check client JavaScript syntax
+        run: npm run validate:client
+      - name: Run database rules tests
+        run: npm run test:rules

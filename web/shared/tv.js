@@ -6,7 +6,8 @@ import {
   ref,
   set,
   update,
-  onValue
+  onValue,
+  getServerTimeOffset
 } from "./firebase-client.js";
 import { PAIRING_ENABLED, SESSION_LIFETIME_MS } from "./pairing-config.js";
 
@@ -38,6 +39,8 @@ function createSessionId() {
 async function startTv() {
   setMessage("نتثبتوا من هوية التلفزة...");
   const user = await ensureAnonymousAuthentication();
+  const serverTimeOffset = await getServerTimeOffset();
+  const serverNow = () => Date.now() + serverTimeOffset;
 
   if (!PAIRING_ENABLED) {
     setMessage("هوية التلفزة جاهزة. ربط الهاتف موقوف مؤقتاً إلى حين اعتماد قواعد الحماية على Firebase.");
@@ -48,7 +51,7 @@ async function startTv() {
 
   const sessionId = createSessionId();
   const sessionRef = ref(firebaseDatabase, `sessions/${sessionId}`);
-  const expiresAt = Date.now() + SESSION_LIFETIME_MS;
+  const expiresAt = serverNow() + SESSION_LIFETIME_MS;
   let pendingControllerUid = null;
   let lastCommandSeq = 0;
   let sessionState = "pending";
@@ -87,7 +90,7 @@ async function startTv() {
     const data = snapshot.val();
     sessionState = data.status;
 
-    if (Date.now() >= data.expiresAt) {
+    if (serverNow() >= data.expiresAt) {
       sessionState = "expired";
       setMessage("انتهت مدة رمز الربط. أعد فتح TV LINK لإنشاء جلسة جديدة.");
       if (approvalCard) approvalCard.hidden = true;
@@ -185,14 +188,14 @@ async function startTv() {
   });
 
   window.setTimeout(() => {
-    if (Date.now() >= expiresAt && sessionState !== "closed") {
+    if (serverNow() >= expiresAt && sessionState !== "closed") {
       sessionState = "expired";
       setMessage("انتهت مدة رمز الربط. أعد فتح TV LINK لإنشاء جلسة جديدة.");
       if (approvalCard) approvalCard.hidden = true;
       if (qrWrap) qrWrap.hidden = true;
       stopListening();
     }
-  }, SESSION_LIFETIME_MS + 1000);
+  }, Math.max(0, expiresAt - serverNow()) + 1000);
 }
 
 startTv().catch((error) => {

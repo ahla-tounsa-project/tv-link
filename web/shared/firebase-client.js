@@ -17,3 +17,13 @@ export async function ensureAnonymousAuthentication() {
   const credential = await signInAnonymously(firebaseAuth);
   return credential.user;
 }
+
+// Use Firebase's server-time offset so client expiry UI agrees with RTDB rules.
+export async function getServerTimeOffset() {
+  const snapshot = await get(ref(firebaseDatabase, ".info/serverTimeOffset"));
+  const offset = snapshot.val();
+  if (typeof offset !== "number" || !Number.isFinite(offset)) {
+    throw new Error("Firebase server time offset is unavailable");
+  }
+  return offset;
+}
