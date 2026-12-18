@@ -19,7 +19,7 @@ const serviceItems = Array.from(document.querySelectorAll("[data-tv-item]"));
 const selectionHelp = document.getElementById("selection-help");
 let selectedServiceIndex = 0;
 
-let selectedServiceIndex = 0;
+
 const quizPanel = document.getElementById("quiz-panel");
 const quizTitle = document.getElementById("quiz-title");
 const quizQuestion = document.getElementById("quiz-question");
