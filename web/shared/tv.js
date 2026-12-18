@@ -166,8 +166,10 @@ async function startTv() {
       if (qrWrap) qrWrap.hidden = true;
       if (approvalCard) approvalCard.hidden = true;
       endSessionButton.hidden = true;
-      setMessage("تم إنهاء جلسة الربط.");
+      setMessage("تم إنهاء الجلسة. نحضّروا رمز ربط جديد...");
       stopListening();
+      // Start a fresh pending session automatically so the TV is ready for the next phone.
+      window.setTimeout(() => window.location.reload(), 500);
     } catch (error) {
       console.error("TV LINK close session:", error);
       setMessage("تعذّر إنهاء الجلسة. أعد المحاولة.");
