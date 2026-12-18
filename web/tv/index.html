@@ -10,7 +10,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
   <title>TV LINK — شاشة التلفزة</title>
-  <link rel="stylesheet" href="../shared/style.css?v=20261218-2">
+  <link rel="stylesheet" href="../shared/style.css?v=20261218-3">
 </head>
 <body class="tv-page">
   <main class="tv-shell">
@@ -28,6 +28,7 @@
         <p id="pair-code" class="small muted" hidden></p>
         <p id="session-countdown" class="small notice" hidden></p>
         <button id="end-session" type="button" class="secondary" hidden>إنهاء جلسة الربط</button>
+        <button id="renew-session" type="button" class="secondary" hidden>إنشاء رمز ربط جديد</button>
       </div>
       <div id="qr-wrap" class="qr-wrap" hidden>
         <canvas id="tv-qr" width="220" height="220" aria-label="رمز ربط الهاتف بالتلفزة"></canvas>
@@ -44,7 +45,7 @@
     </section>
     <footer><span class="status-dot"></span><span id="tv-footer">نسخة التطوير — الربط الآمن قيد التجهيز</span></footer>
   </main>
-  <script type="module" src="../shared/tv.js?v=20261218-2"></script>
+  <script type="module" src="../shared/tv.js?v=20261218-3"></script>
   <script src="../shared/pwa.js" defer></script>
 </body>
 </html>
