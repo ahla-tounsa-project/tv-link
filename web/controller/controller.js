@@ -24,13 +24,14 @@ function setButtonsEnabled(enabled) {
 
 async function startController() {
   setButtonsEnabled(false);
-  setStatus("نتثبتوا من هوية الهاتف...");
-  const user = await ensureAnonymousAuthentication();
 
   if (!PAIRING_ENABLED) {
-    setStatus("هوية الهاتف جاهزة. الربط الحي موقوف مؤقتاً إلى حين اعتماد قواعد الحماية على Firebase.");
+    setStatus("معاينة TV LINK جاهزة. الربط الحي موقوف مؤقتاً؛ أزرار التحكّم غير مفعّلة في هذه النسخة.");
     return;
   }
+
+  setStatus("نتثبتوا من هوية الهاتف...");
+  const user = await ensureAnonymousAuthentication();
 
   if (!sessionId || !/^[A-Za-z0-9_-]{32,64}$/.test(sessionId)) {
     setStatus("رمز الربط ناقص أو غير صالح. امسح رمز QR من شاشة التلفزة.");
