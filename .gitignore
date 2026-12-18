@@ -1,0 +1,4 @@
+node_modules/
+.firebase/
+database-debug.log
+.firebaserc
