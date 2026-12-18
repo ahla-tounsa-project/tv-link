@@ -1,13 +1,5 @@
 // TV LINK Phase 0 TV-side pairing client.
 // Live pairing is explicitly gated until the reviewed rules are deployed.
-import {
-  ensureAnonymousAuthentication,
-  firebaseDatabase,
-  ref,
-  set,
-  update,
-  onValue
-} from "./firebase-client.js";
 import { PAIRING_ENABLED, SESSION_LIFETIME_MS } from "./pairing-config.js";
 
 const message = document.getElementById("tv-message");
@@ -43,6 +35,7 @@ async function startTv() {
     return;
   }
 
+  const { ensureAnonymousAuthentication, firebaseDatabase, ref, set, update, onValue } = await import("./firebase-client.js");
   setMessage("نتثبتوا من هوية التلفزة...");
   const user = await ensureAnonymousAuthentication();
 
