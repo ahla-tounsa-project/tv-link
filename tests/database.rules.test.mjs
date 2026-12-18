@@ -168,3 +168,38 @@ test("paired session remains active past the QR expiry until the TV owner closes
   await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 3 } }));
 });
+
+
+test("a new phone can pair in a fresh TV session after the previous phone is revoked", async () => {
+  const owner = env.authenticatedContext("tv-owner").database();
+  const oldPhone = env.authenticatedContext("phone-old").database();
+  const newPhone = env.authenticatedContext("phone-new").database();
+  const oldSessionId = "OldSession0123456789_OldSession0123456789";
+  const newSessionId = "NewSession0123456789_NewSession0123456789";
+
+  await assertSucceeds(set(ref(owner, `sessions/${oldSessionId}`), session()));
+  await assertSucceeds(update(ref(oldPhone, `sessions/${oldSessionId}`), { pendingControllerUid: "phone-old" }));
+  await assertSucceeds(update(ref(owner, `sessions/${oldSessionId}`), {
+    status: "paired", controllerUid: "phone-old", pendingControllerUid: null
+  }));
+  await assertSucceeds(update(ref(oldPhone, `sessions/${oldSessionId}`), {
+    command: { action: "start", seq: 1 }
+  }));
+
+  await assertSucceeds(update(ref(owner, `sessions/${oldSessionId}`), { status: "closed" }));
+  await assertFails(update(ref(oldPhone, `sessions/${oldSessionId}`), {
+    command: { action: "next", seq: 2 }
+  }));
+
+  await assertSucceeds(set(ref(owner, `sessions/${newSessionId}`), session()));
+  await assertSucceeds(update(ref(newPhone, `sessions/${newSessionId}`), { pendingControllerUid: "phone-new" }));
+  await assertSucceeds(update(ref(owner, `sessions/${newSessionId}`), {
+    status: "paired", controllerUid: "phone-new", pendingControllerUid: null
+  }));
+  await assertSucceeds(update(ref(newPhone, `sessions/${newSessionId}`), {
+    command: { action: "start", seq: 1 }
+  }));
+  await assertFails(update(ref(oldPhone, `sessions/${newSessionId}`), {
+    command: { action: "next", seq: 2 }
+  }));
+});
