@@ -88,8 +88,8 @@ if (/^import\\s+.*firebase-client/m.test(controllerClient) || !controllerClient.
 }
 
 const pairingConfig = readFileSync(resolve(root, "web/shared/pairing-config.js"), "utf8");
-if (!/PAIRING_ENABLED\s*=\s*false/.test(pairingConfig)) {
-  console.error("SAFETY CHECK FAILED: live pairing must remain disabled until production rules are deployed");
+if (!/PAIRING_ENABLED\s*=\s*true/.test(pairingConfig)) {
+  console.error("PAIRING CHECK FAILED: live pairing flag is not enabled for the supervised production smoke test");
   failed = true;
 }
 
