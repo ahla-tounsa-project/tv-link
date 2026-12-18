@@ -71,6 +71,10 @@ test("phone request requires TV approval; only approved phone can send allow-lis
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { ownerUid: "phone-one" }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { expiresAt: Date.now() + 300_000 }));
   await expectSuccess("approved phone sends next sequential command", update(ref(phone, `sessions/${sessionId}`), { command: { action: "back", seq: 2 } }));
+  await expectSuccess("approved phone navigates the TV service menu", update(ref(phone, `sessions/${sessionId}`), { command: { action: "right", seq: 3 } }));
+  await expectSuccess("approved phone selects a TV service", update(ref(phone, `sessions/${sessionId}`), { command: { action: "select", seq: 4 } }));
+  await expectSuccess("approved phone returns to TV home", update(ref(phone, `sessions/${sessionId}`), { command: { action: "home", seq: 5 } }));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "factory-reset", seq: 6 } }));
   await expectSuccess("TV closes paired session", update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 3 } }));
 });
