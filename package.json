@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:rules": "firebase emulators:exec --only database --project tv-link-rules-test \"node --test tests/database.rules.test.mjs\""
+    "test:rules": "firebase emulators:exec --only database --project tv-link-rules-test \"node --test tests/database.rules.test.mjs\"",
+    "validate:client": "node --check web/shared/firebase-client.js && node --check web/shared/tv.js && node --check web/controller/controller.js"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
