@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import { after, before, beforeEach, test } from "node:test";
-import assert from "node:assert/strict";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { ref, set, update, get } from "firebase/database";
 
@@ -14,7 +13,10 @@ before(async () => {
     database: { rules }
   });
 });
-beforeEach(async () => {\n  await env.clearDatabase();\n});\nafter(async () => {
+beforeEach(async () => {
+  await env.clearDatabase();
+});
+after(async () => {
   await env?.cleanup();
 });
 
