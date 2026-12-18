@@ -45,7 +45,8 @@ test("phone request requires TV approval; only approved phone can send allow-lis
   const secondPhone = env.authenticatedContext("phone-two").database();
   await assertSucceeds(set(ref(owner, `sessions/${sessionId}`), session()));
   await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { pendingControllerUid: "phone-one" }));
-  await assertFails(get(ref(phone, `sessions/${sessionId}`)));
+  await assertSucceeds(get(ref(phone, `sessions/${sessionId}`)));
+  await assertFails(get(ref(secondPhone, `sessions/${sessionId}`)));
   await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 1 } }));
   await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), {
     status: "paired", controllerUid: "phone-one", pendingControllerUid: null
