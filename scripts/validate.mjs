@@ -35,7 +35,8 @@ for (const htmlPath of ["web/tv/index.html", "web/controller/index.html"]) {
   for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     const target = match[1];
     if (/^(https?:|data:|#)/i.test(target)) continue;
-    const localPath = resolve(root, dirname(htmlPath), target);
+    const localTarget = target.split("?")[0].split("#")[0];
+    const localPath = resolve(root, dirname(htmlPath), localTarget);
     if (!existsSync(localPath)) {
       console.error(`BROKEN LOCAL REFERENCE: ${htmlPath} -> ${target}`);
       failed = true;
