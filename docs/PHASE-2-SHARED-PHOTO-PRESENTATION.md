@@ -21,7 +21,7 @@ Why:
 1. The TV creates its existing short-lived session and displays the QR code.
 2. The phone requests pairing; the TV owner explicitly approves it as today.
 3. The phone opens the shared-presentation service and selects one local image.
-4. The phone creates a WebRTC offer and writes only the offer metadata to a dedicated signaling child under that session.
+4. The phone creates a WebRTC offer and writes only the offer metadata to a dedicated signaling child in a separate top-level `rtcSessions/$sessionId` path, alongside (not inside) the session record.
 5. The TV, which owns the session, reads the offer and writes the answer. Both sides exchange ICE candidates through narrowly authorized signaling paths.
 6. After the data channel opens, the phone resizes/re-encodes the selected image locally and streams bounded binary chunks. No image data is written to Firebase.
 7. The TV reconstructs the image in memory, displays it with contain-fit, and provides a clear close/back action. The phone can send another image or end presentation.
@@ -41,7 +41,7 @@ Why:
 
 - Existing QR pairing and TV approval remain mandatory.
 - Signaling reads/writes are allowed only to the session owner (TV) and the currently approved controller (phone), while the session is paired.
-- Offer/answer and ICE data live under a dedicated `rtc` child, never as arbitrary top-level session fields.
+- Offer/answer and ICE data live under a separate top-level `rtcSessions/$sessionId` path. This isolation is required because the existing session record is readable by the approved controller; putting signaling beneath it would inherit that broader read permission.
 - Validate signaling shape and size; reject unknown keys and writes from strangers, pending phones, expired/closed sessions, and a second phone.
 - The image payload travels only over the negotiated WebRTC data channel and is bounded on both sender and receiver.
 - Closing or replacing a session tears down the data channel and all listeners.
@@ -52,14 +52,15 @@ Why:
 - Added a pure photo framing module with supported MIME metadata checks, a 1.5 MiB cap, 16 KiB chunks, and strict ordered reconstruction.
 - Added automated tests for supported/unsupported types, size boundaries, chunk round-trip, missing chunks, duplicate/reordered chunks, and malformed chunk lengths.
 - Registered the new module and tests in project static validation and interaction test scripts.
-- Added dedicated Firebase Realtime Database rules for one-time offer/answer records and per-sender ICE candidates. Reads and writes are scoped to the paired TV owner and approved controller; signaling shape and field sizes are bounded, and unknown fields are rejected.
+- Added dedicated Firebase Realtime Database rules under `rtcSessions/$sessionId` for one-time offer/answer records and per-sender ICE candidates. Reads and writes are scoped to the paired TV owner and approved controller; signaling shape and field sizes are bounded, and unknown fields are rejected.
+- Kept signaling outside the broadly readable session subtree so the phone cannot read its own ICE candidates or other signaling records unless explicitly authorized.
 - Added emulator tests for authorized offer/answer exchange, ICE candidate ownership and peer reads, strangers, pending/closed sessions, malformed/oversized payloads, duplicate descriptions, and unexpected fields. CI is currently running these tests.
 - Not yet implemented: WebRTC offer/answer/ICE client lifecycle, phone picker/resize UI, TV full-screen photo view, and device-to-device transfer.
 
 ## Implementation slices and acceptance checks
 
 ### A. Signaling and rules
-- [x] Add a dedicated signaling schema and narrowly scoped owner/controller permissions.
+- [x] Add a separate signaling path and narrowly scoped owner/controller permissions.
 - [x] Add emulator tests for owner/approved-controller access and rejection of strangers, pending phones, closed sessions, malformed signaling, oversized descriptions/candidates, duplicate descriptions, and unexpected fields.
 - [ ] Confirm the full Firebase emulator suite remains green in CI.
 
