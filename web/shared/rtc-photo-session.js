@@ -4,8 +4,6 @@
 import { ref, child, set, onValue } from "./firebase-client.js";
 import {
   PHOTO_CHUNK_BYTES,
-  PHOTO_MAX_BYTES,
-  PHOTO_MIME_TYPES,
   assemblePhotoChunks,
   splitPhotoBytes,
   validatePhotoMetadata
@@ -79,6 +77,43 @@ function attachCleanup(peer, stops) {
     peer.ondatachannel = null;
     peer.close();
   };
+}
+
+
+function canvasBlob(canvas, type, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("تعذّر تجهيز الصورة.")), type, quality);
+  });
+}
+
+export async function preparePhotoFile(file) {
+  if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("اختار صورة بصيغة JPG أو PNG أو WebP.");
+  }
+  if (file.size < 1) throw new Error("الصورة فارغة.");
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    let width = Math.max(1, Math.round(bitmap.width * scale));
+    let height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    const type = file.type;
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d", { alpha: type !== "image/jpeg" });
+      if (!context) throw new Error("المتصفح ما نجّمش يجهّز الصورة.");
+      context.drawImage(bitmap, 0, 0, width, height);
+      const quality = [0.9, 0.82, 0.74, 0.66][Math.min(attempt, 3)];
+      const blob = await canvasBlob(canvas, type, quality);
+      if (blob.size <= 1_572_864) return blob;
+      width = Math.max(1, Math.floor(width * 0.82));
+      height = Math.max(1, Math.floor(height * 0.82));
+    }
+    throw new Error("حجم الصورة مازال أكبر من 1.5 ميغابايت بعد التصغير.");
+  } finally {
+    bitmap.close?.();
+  }
 }
 
 export async function startPhonePhotoPeer({ sessionId, uid, remoteUid, database, onChannel, onState, onError }) {
