@@ -114,7 +114,7 @@ function handleRemoteCommand(action) {
   if (quiz) {
     if (action === "home" || action === "back") { exitQuiz(); return; }
     if (quiz.index >= quiz.questions.length) {
-      if (action === "select" || action === "start" || action === "next") startQuiz();
+      if (action === "select" || action === "start" || action === "next") startQuiz(quiz.gameId);
       return;
     }
     if (!quiz.answered && ["left", "right", "up", "down"].includes(action)) {
