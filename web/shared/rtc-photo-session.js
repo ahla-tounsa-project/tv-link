@@ -1,7 +1,7 @@
 // WebRTC photo transport for TV LINK.
 // Firebase carries only bounded SDP/ICE signaling metadata. Photo bytes stay on
 // the peer-to-peer data channel and are never written to Realtime Database.
-import { ref, set, onValue } from "./firebase-client.js";
+import { ref, child, set, onValue } from "./firebase-client.js";
 import {
   PHOTO_CHUNK_BYTES,
   PHOTO_MAX_BYTES,
@@ -15,32 +15,16 @@ const ICE_SERVERS = [{ urls: "stun:stun.l.google.com:19302" }];
 const MAX_ICE_CANDIDATES = 64;
 const MAX_BUFFERED_BYTES = 256 * 1024;
 
-function waitForIceGathering(peer, timeoutMs = 12000) {
-  if (peer.iceGatheringState === "complete") return Promise.resolve();
-  return new Promise((resolve) => {
-    const timeout = window.setTimeout(done, timeoutMs);
-    function done() {
-      window.clearTimeout(timeout);
-      peer.removeEventListener("icegatheringstatechange", check);
-      resolve();
-    }
-    function check() {
-      if (peer.iceGatheringState === "complete") done();
-    }
-    peer.addEventListener("icegatheringstatechange", check);
-  });
-}
-
 function createPeer() {
   return new RTCPeerConnection({ iceServers: ICE_SERVERS });
 }
 
-function signalingRefs(sessionId, uid, remoteUid) {
+function signalingRefs(database, sessionId, uid, remoteUid) {
   return {
-    offer: ref((window.__tvLinkDb), `rtcSessions/${sessionId}/offer`),
-    answer: ref((window.__tvLinkDb), `rtcSessions/${sessionId}/answer`),
-    localIce: ref((window.__tvLinkDb), `rtcSessions/${sessionId}/ice/${uid}`),
-    remoteIce: ref((window.__tvLinkDb), `rtcSessions/${sessionId}/ice/${remoteUid}`)
+    offer: ref(database, `rtcSessions/${sessionId}/offer`),
+    answer: ref(database, `rtcSessions/${sessionId}/answer`),
+    localIce: ref(database, `rtcSessions/${sessionId}/ice/${uid}`),
+    remoteIce: ref(database, `rtcSessions/${sessionId}/ice/${remoteUid}`)
   };
 }
 
@@ -72,7 +56,12 @@ function attachLocalIce(peer, localIceRef, reportError) {
     }
     const slot = String(nextSlot++);
     try {
-      await set(ref(localIceRef, slot), event.candidate.toJSON());
+      const candidate = event.candidate;
+      await set(child(localIceRef, slot), {
+        candidate: candidate.candidate,
+        sdpMid: candidate.sdpMid || "",
+        sdpMLineIndex: candidate.sdpMLineIndex ?? 0
+      });
     } catch (error) {
       reportError(error);
     }
@@ -94,8 +83,7 @@ function attachCleanup(peer, stops) {
 
 export async function startPhonePhotoPeer({ sessionId, uid, remoteUid, database, onChannel, onState, onError }) {
   const db = database;
-  window.__tvLinkDb = db;
-  const paths = signalingRefs(sessionId, uid, remoteUid);
+  const paths = signalingRefs(db, sessionId, uid, remoteUid);
   const peer = createPeer();
   const pendingCandidates = [];
   const seenCandidates = new Set();
@@ -156,8 +144,7 @@ export async function startPhonePhotoPeer({ sessionId, uid, remoteUid, database,
 }
 
 export async function startTvPhotoPeer({ sessionId, uid, remoteUid, database, onPhoto, onState, onError }) {
-  window.__tvLinkDb = database;
-  const paths = signalingRefs(sessionId, uid, remoteUid);
+  const paths = signalingRefs(database, sessionId, uid, remoteUid);
   const peer = createPeer();
   const pendingCandidates = [];
   const seenCandidates = new Set();
