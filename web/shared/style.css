@@ -63,3 +63,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .quiz-answer.is-wrong{border-color:#e28b78;background:#482c32}
 .quiz-feedback{margin:20px 0 12px;padding:14px 16px;border-radius:12px;background:#332f22;color:#f6df9b;line-height:1.7}
 @media(max-width:620px){.quiz-topline{align-items:flex-start;flex-direction:column}.quiz-answers{grid-template-columns:1fr}.quiz-answer{min-height:56px}}
+
+/* TV display: use the full television viewport; keep the phone controller constrained. */
+.tv-shell{width:100%;max-width:none;min-height:100vh;min-height:100svh;padding:clamp(20px,3vw,48px) clamp(24px,4vw,64px)}

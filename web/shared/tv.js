@@ -1,7 +1,7 @@
 // TV LINK TV-side pairing client and phone-driven home navigation.
 // Live pairing is enabled only after the owner confirmed deployment of reviewed rules.
 import { PAIRING_ENABLED, SESSION_LIFETIME_MS } from "./pairing-config.js";
-import { moveQuizSelection } from "./quiz-navigation.js";
+import { mapTvRemoteKey, moveQuizSelection } from "./quiz-navigation.js";
 import { processCommandSnapshot } from "./command-sequence.js";
 
 const message = document.getElementById("tv-message");
@@ -159,6 +159,21 @@ function handleRemoteCommand(action) {
   renderServiceSelection();
   if (selectionHelp) selectionHelp.textContent = `العنصر المحدّد: ${serviceItems[selectedServiceIndex]?.querySelector("h3")?.textContent || "الرئيسية"}`;
 }
+
+// Let the TV's physical remote control the focused TV LINK experience.
+document.addEventListener("keydown", (event) => {
+  const action = mapTvRemoteKey(event.key, event.keyCode);
+  if (!action) return;
+
+  const target = event.target;
+  if (target instanceof Element && target.closest("button, a, input, select, textarea, [contenteditable='true']")) {
+    return;
+  }
+  if (event.repeat && ["select", "start", "next", "back", "home"].includes(action)) return;
+
+  event.preventDefault();
+  handleRemoteCommand(action);
+});
 
 function setMessage(text) {
   if (message) message.textContent = text;
