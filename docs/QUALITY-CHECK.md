@@ -18,6 +18,7 @@ Last reviewed: 2026-12-19 (Android TV APK 0.1.1 build)
 
 ## Automated checks and Android build — verified 2026-12-19
 - Quiz directional-navigation tests passed in GitHub Actions run #1 (run ID 50450750138).
+- Added command-sequence tests for refresh/reconnect replay protection, duplicate/out-of-order commands, invalid sequence numbers and unknown actions. The combined interaction-test workflow is triggered by these changes; its result is pending.
 - Main TV LINK validation run #180 (run ID 50450750105) completed successfully, including the Firebase Realtime Database rules job.
 - Main TV LINK validation run #181 (run ID 50450785162) completed successfully.
 - Android TV debug APK build run #3 (run ID 50451895228) completed successfully. Both the Gradle build and artifact upload steps passed.
@@ -39,6 +40,7 @@ Last reviewed: 2026-12-19 (Android TV APK 0.1.1 build)
 - The current pairing model remains intentionally single-controller. There is no multi-phone player room model.
 - The ten agreed games, global multiplayer, messaging/voice, shared digital world, educational exploration, innovation lab, intelligent services, user profiles and full localization are not implemented yet.
 - The Android TV wrapper is a lightweight WebView shell loading the hosted TV page and requires internet access.
+- The latest successful public Pages deployment is run #27 at commit `7e7d70511c08255e528e7ac1e817b88f7c1ea12a`, which predates the current main-branch fixes. The APK therefore loads the last published web version until a new Pages deployment is explicitly approved. Do not assume the latest source changes are already live on the TV.
 - Physical TV installation and end-to-end tests inside the APK are still outstanding.
 
 ## Required next work
