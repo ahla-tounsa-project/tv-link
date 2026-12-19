@@ -299,3 +299,17 @@ test("ICE candidate storage is capped per sender and unreadable by strangers", a
     candidate: "candidate:65", sdpMid: "0", sdpMLineIndex: 0
   }));
 });
+
+
+test("expired pending sessions cannot create WebRTC signaling", async () => {
+  const phone = env.authenticatedContext("phone-one").database();
+  const owner = env.authenticatedContext("tv-owner").database();
+  await env.withSecurityRulesDisabled(async (context) => {
+    await set(ref(context.database(), `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "pending", expiresAt: Date.now() - 1000,
+      pendingControllerUid: "phone-one"
+    });
+  });
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "expired" }));
+  await assertFails(set(ref(owner, `rtcSessions/${sessionId}/answer`), { type: "answer", sdp: "expired" }));
+});
