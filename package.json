@@ -5,7 +5,8 @@
   "scripts": {
     "test:quiz": "node --test tests/quiz-navigation.test.mjs",
     "test:rules": "firebase emulators:exec --only database --project tv-link-rules-test \"node --test tests/database.rules.test.mjs\"",
-    "test:interaction": "node --test tests/quiz-navigation.test.mjs tests/command-sequence.test.mjs"
+    "test:interaction": "node --test tests/quiz-navigation.test.mjs tests/command-sequence.test.mjs tests/photo-transfer.test.mjs",
+    "test:photo-transfer": "node --test tests/photo-transfer.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
