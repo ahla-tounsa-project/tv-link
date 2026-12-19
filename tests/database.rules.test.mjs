@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { after, before, beforeEach, test } from "node:test";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { ref, set, update, get } from "firebase/database";
+import { ref, set, update, get, remove } from "firebase/database";
 
 const rules = fs.readFileSync(new URL("../database.rules.json", import.meta.url), "utf8");
 let env;
@@ -206,4 +206,129 @@ test("a new phone can pair in a fresh TV session after the previous phone is rev
   await assertFails(update(ref(oldPhone, `sessions/${newSessionId}`), {
     command: { action: "next", seq: 2 }
   }));
+});
+
+
+test("WebRTC offer and answer signaling is restricted to the paired phone and TV owner", async () => {
+  const owner = env.authenticatedContext("tv-owner").database();
+  const phone = env.authenticatedContext("phone-one").database();
+  const stranger = env.authenticatedContext("phone-two").database();
+  await env.withSecurityRulesDisabled(async (context) => {
+    await set(ref(context.database(), `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "paired", expiresAt: Date.now() + 120_000,
+      controllerUid: "phone-one"
+    });
+  });
+
+  const offer = { type: "offer", sdp: "v=0\\r\\nexample-offer" };
+  const answer = { type: "answer", sdp: "v=0\\r\\nexample-answer" };
+  await assertSucceeds(set(ref(phone, `rtcSessions/${sessionId}/offer`), offer));
+  await assertSucceeds(get(ref(owner, `rtcSessions/${sessionId}/offer`)));
+  await assertFails(get(ref(stranger, `rtcSessions/${sessionId}/offer`)));
+  await assertFails(set(ref(stranger, `rtcSessions/${sessionId}/offer`), offer));
+  await assertSucceeds(set(ref(owner, `rtcSessions/${sessionId}/answer`), answer));
+  await assertSucceeds(get(ref(phone, `rtcSessions/${sessionId}/answer`)));
+  await assertFails(get(ref(stranger, `rtcSessions/${sessionId}/answer`)));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/answer`), answer));
+});
+
+test("WebRTC signaling rejects malformed, oversized, duplicate, and unexpected data", async () => {
+  const owner = env.authenticatedContext("tv-owner").database();
+  const phone = env.authenticatedContext("phone-one").database();
+  await env.withSecurityRulesDisabled(async (context) => {
+    await set(ref(context.database(), `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "paired", expiresAt: Date.now() + 120_000,
+      controllerUid: "phone-one"
+    });
+  });
+
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "answer", sdp: "x" }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "x".repeat(12_001) }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "x", extra: true }));
+  await assertSucceeds(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "valid" }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "replacement" }));
+
+  const candidate = { candidate: "candidate:1 1 udp 1 192.0.2.1 1234 typ host", sdpMid: "0", sdpMLineIndex: 0 };
+  await assertSucceeds(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/0`), candidate));
+  await assertSucceeds(get(ref(owner, `rtcSessions/${sessionId}/ice/phone-one`)));
+  await assertFails(get(ref(phone, `rtcSessions/${sessionId}/ice/phone-one`)));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/1`), { ...candidate, candidate: "x".repeat(2049) }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/2`), { ...candidate, surprise: true }));
+  await assertFails(set(ref(owner, `rtcSessions/${sessionId}/ice/phone-one/forged`), candidate));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-two/forged`), candidate));
+});
+
+test("pending and closed sessions cannot use WebRTC signaling", async () => {
+  const owner = env.authenticatedContext("tv-owner").database();
+  const phone = env.authenticatedContext("phone-one").database();
+  await env.withSecurityRulesDisabled(async (context) => {
+    await set(ref(context.database(), `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "pending", expiresAt: Date.now() + 120_000,
+      pendingControllerUid: "phone-one"
+    });
+  });
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "pending" }));
+  await env.withSecurityRulesDisabled(async (context) => {
+    await set(ref(context.database(), `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "closed", expiresAt: Date.now() + 120_000,
+      controllerUid: "phone-one"
+    });
+  });
+  await assertFails(set(ref(owner, `rtcSessions/${sessionId}/answer`), { type: "answer", sdp: "closed" }));
+});
+
+
+test("ICE candidate storage is capped per sender and unreadable by strangers", async () => {
+  const owner = env.authenticatedContext("tv-owner").database();
+  const phone = env.authenticatedContext("phone-one").database();
+  const stranger = env.authenticatedContext("phone-two").database();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.database();
+    await set(ref(db, `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "paired", expiresAt: Date.now() + 120_000,
+      controllerUid: "phone-one"
+    });
+    const candidates = Object.fromEntries(Array.from({ length: 64 }, (_, i) => [
+      String(i),
+      { candidate: `candidate:${i}`, sdpMid: "0", sdpMLineIndex: 0 }
+    ]));
+    await set(ref(db, `rtcSessions/${sessionId}/ice/phone-one`), candidates);
+  });
+  await assertFails(get(ref(stranger, `rtcSessions/${sessionId}/ice/phone-one`)));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/64`), {
+    candidate: "candidate:65", sdpMid: "0", sdpMLineIndex: 0
+  }));
+});
+
+
+test("expired pending sessions cannot create WebRTC signaling", async () => {
+  const phone = env.authenticatedContext("phone-one").database();
+  const owner = env.authenticatedContext("tv-owner").database();
+  await env.withSecurityRulesDisabled(async (context) => {
+    await set(ref(context.database(), `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "pending", expiresAt: Date.now() - 1000,
+      pendingControllerUid: "phone-one"
+    });
+  });
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "expired" }));
+  await assertFails(set(ref(owner, `rtcSessions/${sessionId}/answer`), { type: "answer", sdp: "expired" }));
+});
+
+
+test("only the TV owner can purge signaling metadata after pairing", async () => {
+  const owner = env.authenticatedContext("tv-owner").database();
+  const phone = env.authenticatedContext("phone-one").database();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.database();
+    await set(ref(db, `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "paired", expiresAt: Date.now() + 120_000,
+      controllerUid: "phone-one"
+    });
+    await set(ref(db, `rtcSessions/${sessionId}`), {
+      offer: { type: "offer", sdp: "offer" },
+      answer: { type: "answer", sdp: "answer" }
+    });
+  });
+  await assertFails(remove(ref(phone, `rtcSessions/${sessionId}`)));
+  await assertSucceeds(remove(ref(owner, `rtcSessions/${sessionId}`)));
 });

@@ -38,6 +38,63 @@
           ".validate": false
         }
       }
+    },
+    "rtcSessions": {
+      "$sessionId": {
+        "offer": {
+          ".read": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && root.child('sessions').child($sessionId).child('status').val() === 'paired' && root.child('sessions').child($sessionId).child('ownerUid').val() === auth.uid",
+          ".write": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && newData.exists() && !data.exists() && root.child('sessions').child($sessionId).child('status').val() === 'paired' && root.child('sessions').child($sessionId).child('controllerUid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['type', 'sdp'])",
+          "type": {
+            ".validate": "newData.isString() && newData.val() === 'offer'"
+          },
+          "sdp": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "answer": {
+          ".read": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && root.child('sessions').child($sessionId).child('status').val() === 'paired' && root.child('sessions').child($sessionId).child('controllerUid').val() === auth.uid",
+          ".write": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && newData.exists() && !data.exists() && root.child('sessions').child($sessionId).child('status').val() === 'paired' && root.child('sessions').child($sessionId).child('ownerUid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['type', 'sdp'])",
+          "type": {
+            ".validate": "newData.isString() && newData.val() === 'answer'"
+          },
+          "sdp": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 12000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "ice": {
+          "$senderUid": {
+            ".read": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && root.child('sessions').child($sessionId).child('status').val() === 'paired' && ((root.child('sessions').child($sessionId).child('ownerUid').val() === auth.uid && root.child('sessions').child($sessionId).child('controllerUid').val() === $senderUid) || (root.child('sessions').child($sessionId).child('controllerUid').val() === auth.uid && root.child('sessions').child($sessionId).child('ownerUid').val() === $senderUid))",
+            "$candidateId": {
+              ".write": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && auth.uid === $senderUid && newData.exists() && !data.exists() && root.child('sessions').child($sessionId).child('status').val() === 'paired' && (root.child('sessions').child($sessionId).child('ownerUid').val() === auth.uid || root.child('sessions').child($sessionId).child('controllerUid').val() === auth.uid) && $candidateId.matches(/^(0|[1-9]|[1-5][0-9]|6[0-3])$/)",
+              ".validate": "newData.hasChildren(['candidate', 'sdpMid', 'sdpMLineIndex'])",
+              "candidate": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2048"
+              },
+              "sdpMid": {
+                ".validate": "newData.isString() && newData.val().length <= 64"
+              },
+              "sdpMLineIndex": {
+                ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 32"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        },
+        ".write": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && !newData.exists() && root.child('sessions').child($sessionId).child('ownerUid').val() === auth.uid && (root.child('sessions').child($sessionId).child('status').val() === 'paired' || root.child('sessions').child($sessionId).child('status').val() === 'closed')"
+      }
     }
   }
 }

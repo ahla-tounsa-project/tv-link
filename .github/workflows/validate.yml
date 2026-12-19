@@ -21,6 +21,8 @@ jobs:
           node-version: 24
       - name: Validate project files and JavaScript syntax
         run: node scripts/validate.mjs
+      - name: Run interaction and photo-transfer unit tests
+        run: npm run test:interaction
 
   database-rules:
     runs-on: ubuntu-latest

@@ -38,6 +38,14 @@
         <button id="command-back" type="button" data-action="back" disabled>رجوع</button>
       </div>
       <p class="small muted">الأزرار تتفعّل كان بعد موافقة التلفزة وربط جلسة آمنة.</p>
+      <div class="photo-tools">
+        <h3>إرسال صورة للتلفزة</h3>
+        <p id="photo-status" class="small muted" role="status">اربط الهاتف بالتلفزة، وبعد اختار صورة.</p>
+        <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+        <button id="choose-photo" type="button" disabled>اختيار صورة وإرسالها</button>
+        <progress id="photo-progress" max="100" value="0" aria-label="تقدّم إرسال الصورة"></progress>
+        <p class="small muted">JPG أو PNG أو WebP · تصغير محلي · حتى 1.5 MB</p>
+      </div>
     </section>
     <footer>TV LINK · نسخة تطوير أولية</footer>
   </main>

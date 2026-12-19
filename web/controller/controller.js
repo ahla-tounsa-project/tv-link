@@ -6,6 +6,10 @@ const status = document.getElementById("connection-status");
 const buttons = Array.from(document.querySelectorAll("[data-action]"));
 const sessionId = new URLSearchParams(window.location.search).get("session");
 const countdown = document.getElementById("session-countdown");
+const photoButton = document.getElementById("choose-photo");
+const photoInput = document.getElementById("photo-input");
+const photoStatus = document.getElementById("photo-status");
+const photoProgress = document.getElementById("photo-progress");
 
 function setStatus(text) {
   if (status) status.textContent = text;
@@ -56,10 +60,17 @@ async function startController() {
   let paired = false;
   let expiryTimer = null;
   let countdownInterval = null;
+  let photoPeer = null;
+  let photoPeerStarting = false;
+  let photoChannelReady = false;
+  let preparePhotoFile = null;
+  if (photoButton) photoButton.disabled = true;
 
   onValue(sessionRef, (snapshot) => {
     if (!snapshot.exists()) {
       paired = false;
+      photoPeer?.close(); photoPeer = null; photoChannelReady = false;
+      if (photoButton) photoButton.disabled = true;
       setButtonsEnabled(false);
       if (countdownInterval !== null) window.clearInterval(countdownInterval);
       setStatus("جلسة الربط لم تعد موجودة.");
@@ -75,6 +86,8 @@ async function startController() {
       if (countdownInterval !== null) window.clearInterval(countdownInterval);
       setStatus("انتهت مدة جلسة الربط. ارجع للتلفزة وأنشئ جلسة جديدة.");
       if (expiryTimer !== null) window.clearTimeout(expiryTimer);
+      photoPeer?.close(); photoPeer = null; photoChannelReady = false;
+      if (photoButton) photoButton.disabled = true;
       return;
     }
 
@@ -104,12 +117,16 @@ async function startController() {
       expiryTimer = window.setTimeout(() => {
         paired = false;
         setButtonsEnabled(false);
+        photoPeer?.close(); photoPeer = null; photoChannelReady = false;
+        if (photoButton) photoButton.disabled = true;
         setStatus("انتهت مدة رمز الربط. ارجع للتلفزة وأنشئ جلسة جديدة.");
       }, remainingMs);
     }
 
     if (currentData.status === "closed") {
       paired = false;
+      photoPeer?.close(); photoPeer = null; photoChannelReady = false;
+      if (photoButton) photoButton.disabled = true;
       setButtonsEnabled(false);
       setStatus("التلفزة أنهت جلسة الربط.");
       return;
@@ -124,6 +141,21 @@ async function startController() {
 
     if (currentData.status === "paired" && currentData.controllerUid === user.uid) {
       paired = true;
+      if (!photoPeer && !photoPeerStarting && currentData.ownerUid) {
+        photoPeerStarting = true;
+        import("../shared/rtc-photo-session.js").then(async ({ startPhonePhotoPeer, preparePhotoFile: prepare }) => {
+          preparePhotoFile = prepare;
+          const peer = await startPhonePhotoPeer({
+            sessionId, uid: user.uid, remoteUid: currentData.ownerUid, database: firebaseDatabase,
+            onChannel: () => { photoChannelReady = true; if (photoButton) photoButton.disabled = false; if (photoStatus) photoStatus.textContent = "الاتصال بالتلفزة جاهز لإرسال صورة."; },
+            onState: (state, channel) => { if (state === "connected" && channel?.readyState === "open") { photoChannelReady = true; if (photoButton) photoButton.disabled = false; if (photoStatus) photoStatus.textContent = "الاتصال بالتلفزة جاهز لإرسال صورة."; } else if (state === "failed" || state === "disconnected" || state === "closed") { photoChannelReady = false; if (photoButton) photoButton.disabled = true; if (photoStatus) photoStatus.textContent = "اتصال الصور موش متاح حالياً."; } },
+            onError: (error) => { console.error("TV LINK photo channel:", error); if (photoStatus) photoStatus.textContent = error.message || "تعذّر الاتصال بالصور."; }
+          });
+          if (!paired) peer.close();
+          else photoPeer = peer;
+          photoPeerStarting = false;
+        }).catch((error) => { photoPeerStarting = false; console.error(error); if (photoStatus) photoStatus.textContent = "تعذّر تجهيز اتصال الصور. أعد الربط."; });
+      }
       setButtonsEnabled(!commandBusy);
       setStatus("تم الربط بنجاح. الجلسة مستمرة حتى إنهائها من التلفزة.");
       return;
@@ -137,6 +169,27 @@ async function startController() {
     paired = false;
     setButtonsEnabled(false);
     setStatus("انقطع الاتصال أو انتهت صلاحية الجلسة.");
+  });
+
+  photoButton?.addEventListener("click", () => { if (photoChannelReady) photoInput?.click(); });
+  photoInput?.addEventListener("change", async () => {
+    const file = photoInput.files?.[0];
+    if (!file || !photoPeer || !photoChannelReady || !preparePhotoFile) return;
+    photoButton.disabled = true;
+    if (photoStatus) photoStatus.textContent = "نحضّروا الصورة ونصغّروها على الهاتف...";
+    if (photoProgress) photoProgress.value = 0;
+    try {
+      const blob = await preparePhotoFile(file);
+      if (photoStatus) photoStatus.textContent = `نرسلوا الصورة للتلفزة (${(blob.size / 1024).toFixed(0)} KB)...`;
+      await photoPeer.sendPhoto(blob, (percent) => { if (photoProgress) photoProgress.value = percent; });
+      if (photoStatus) photoStatus.textContent = "تم إرسال الصورة. استنّى ظهورها على التلفزة.";
+    } catch (error) {
+      console.error("TV LINK photo send:", error);
+      if (photoStatus) photoStatus.textContent = error.message || "تعذّر إرسال الصورة.";
+    } finally {
+      photoButton.disabled = !photoChannelReady;
+      photoInput.value = "";
+    }
   });
 
   for (const button of buttons) {

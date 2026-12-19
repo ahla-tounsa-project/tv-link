@@ -17,6 +17,9 @@ const footer = document.getElementById("tv-footer");
 const endSessionButton = document.getElementById("end-session");
 const countdown = document.getElementById("session-countdown");
 const renewButton = document.getElementById("renew-session");
+const photoPresentation = document.getElementById("photo-presentation");
+const photoImage = document.getElementById("photo-image");
+const closePhotoButton = document.getElementById("close-photo");
 const serviceItems = Array.from(document.querySelectorAll("[data-tv-item]"));
 const selectionHelp = document.getElementById("selection-help");
 let selectedServiceIndex = 0;
@@ -181,7 +184,7 @@ async function startTv() {
     return;
   }
 
-  const { ensureAnonymousAuthentication, firebaseDatabase, ref, set, update, onValue } = await import("./firebase-client.js");
+  const { ensureAnonymousAuthentication, firebaseDatabase, ref, set, update, onValue, remove } = await import("./firebase-client.js");
   setMessage("نتثبتوا من هوية التلفزة...");
   const user = await ensureAnonymousAuthentication();
 
@@ -193,6 +196,28 @@ async function startTv() {
   let lastCommandSeq = 0;
   let hasReceivedInitialSnapshot = false;
   let sessionState = "pending";
+  let photoPeer = null;
+  let photoPeerStarting = false;
+  let photoObjectUrl = null;
+  let rtcCleanupPromise = null;
+  const purgeRtcSignaling = () => {
+    if (!rtcCleanupPromise) {
+      rtcCleanupPromise = remove(ref(firebaseDatabase, "rtcSessions/" + sessionId))
+        .catch((error) => { console.warn("TV LINK signaling cleanup:", error); });
+    }
+    return rtcCleanupPromise;
+  };
+  const closePhotoPeer = () => {
+    photoPeer?.close();
+    photoPeer = null;
+    photoPeerStarting = false;
+  };
+  closePhotoButton?.addEventListener("click", () => {
+    if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl);
+    photoObjectUrl = null;
+    if (photoImage) photoImage.removeAttribute("src");
+    if (photoPresentation) photoPresentation.hidden = true;
+  });
 
   await set(sessionRef, {
     ownerUid: user.uid,
@@ -246,6 +271,7 @@ async function startTv() {
   const stopListening = onValue(sessionRef, (snapshot) => {
     if (!snapshot.exists()) {
       sessionState = "closed";
+      closePhotoPeer();
       setMessage("جلسة الربط ما عادش موجودة.");
       if (approvalCard) approvalCard.hidden = true;
       if (endSessionButton) endSessionButton.hidden = true;
@@ -269,6 +295,7 @@ async function startTv() {
 
     if (data.status !== "paired" && Date.now() >= data.expiresAt) {
       sessionState = "expired";
+      closePhotoPeer();
       setMessage("انتهت مدة رمز الربط. أعد فتح TV LINK لإنشاء جلسة جديدة.");
       if (approvalCard) approvalCard.hidden = true;
       if (qrWrap) qrWrap.hidden = true;
@@ -277,6 +304,8 @@ async function startTv() {
     }
 
     if (data.status === "closed") {
+      closePhotoPeer();
+      purgeRtcSignaling();
       setMessage("تم إنهاء جلسة الربط.");
       if (approvalCard) approvalCard.hidden = true;
       if (qrWrap) qrWrap.hidden = true;
@@ -295,6 +324,25 @@ async function startTv() {
       setMessage("نستناو في طلب ربط من الهاتف...");
     } else if (data.status === "paired") {
       pendingControllerUid = null;
+      if (!photoPeer && !photoPeerStarting && data.controllerUid) {
+        photoPeerStarting = true;
+        import("./rtc-photo-session.js").then(({ startTvPhotoPeer }) => startTvPhotoPeer({
+          sessionId, uid: user.uid, remoteUid: data.controllerUid, database: firebaseDatabase,
+          onPhoto: (blob) => {
+            if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl);
+            photoObjectUrl = URL.createObjectURL(blob);
+            if (photoImage) photoImage.src = photoObjectUrl;
+            if (photoPresentation) photoPresentation.hidden = false;
+            setMessage("وصلت الصورة من الهاتف.");
+          },
+          onState: (state) => {
+            if (state === "connected") purgeRtcSignaling();
+            if (state === "failed" || state === "disconnected") setMessage("اتصال نقل الصورة انقطع. عاود الربط إذا لزم.");
+          },
+          onError: (error) => { console.error("TV LINK photo transfer:", error); setMessage("تعذّر استقبال الصورة. جرّب صورة أخرى أو أعد الربط."); }
+        })).then((peer) => { if (sessionState !== "paired") peer.close(); else photoPeer = peer; photoPeerStarting = false; })
+          .catch((error) => { photoPeerStarting = false; console.error(error); setMessage("تعذّر تشغيل استقبال الصور."); });
+      }
       if (approvalCard) approvalCard.hidden = true;
       setMessage("الهاتف مربوط بنجاح. تنجم توا تستعمل أزرار التحكّم.");
       updateCountdown();
@@ -310,6 +358,8 @@ async function startTv() {
     endSessionButton.disabled = true;
     try {
       await update(sessionRef, { status: "closed" });
+      closePhotoPeer();
+      await purgeRtcSignaling();
       sessionState = "closed";
       if (qrWrap) qrWrap.hidden = true;
       if (approvalCard) approvalCard.hidden = true;
