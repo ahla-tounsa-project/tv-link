@@ -69,7 +69,7 @@ async function startController() {
     currentData = snapshot.val();
     if (expiryTimer !== null) window.clearTimeout(expiryTimer);
     if (countdownInterval !== null) { window.clearInterval(countdownInterval); countdownInterval = null; }
-    if (currentData.status !== "paired" && Date.now() >= currentData.expiresAt) {
+    if (Date.now() >= currentData.expiresAt) {
       paired = false;
       setButtonsEnabled(false);
       if (countdownInterval !== null) window.clearInterval(countdownInterval);
@@ -80,9 +80,7 @@ async function startController() {
 
     // Disable controls at the actual expiry time even if Firebase sends no
     // further database event. The session's server rules remain authoritative.
-    if (currentData.status === "paired") {
-      if (countdown) countdown.textContent = "الجلسة مفتوحة حتى تنهيها التلفزة.";
-    } else if (Number.isFinite(currentData.expiresAt)) {
+    if (Number.isFinite(currentData.expiresAt)) {
       const updateCountdown = () => {
         const remaining = Math.max(0, currentData.expiresAt - Date.now());
         const minutes = Math.floor(remaining / 60000);
@@ -99,12 +97,12 @@ async function startController() {
       countdownInterval = window.setInterval(updateCountdown, 1000);
     }
 
-    if (currentData.status !== "paired" && Number.isFinite(currentData.expiresAt)) {
+    if (Number.isFinite(currentData.expiresAt)) {
       const remainingMs = Math.max(0, currentData.expiresAt - Date.now());
       expiryTimer = window.setTimeout(() => {
         paired = false;
         setButtonsEnabled(false);
-        setStatus("انتهت مدة رمز الربط. ارجع للتلفزة وأنشئ جلسة جديدة.");
+        setStatus("انتهت صلاحية الجلسة. ارجع للتلفزة وأنشئ جلسة جديدة.");
       }, remainingMs);
     }
 
