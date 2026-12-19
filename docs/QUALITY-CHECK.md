@@ -1,6 +1,6 @@
 # TV LINK — quality and readiness status
 
-Last reviewed: 2026-12-19 (quiz navigation fix)
+Last reviewed: 2026-12-19 (Android TV APK 0.1.1 build)
 
 ## Verified implementation in the repository
 - Dedicated Firebase client configuration and anonymous authentication are isolated in shared modules.
@@ -14,16 +14,22 @@ Last reviewed: 2026-12-19 (quiz navigation fix)
 - The quiz is a single-controller local prototype, not a multiplayer room game.
 - Realtime Database rules default to deny-all and constrain session ownership, pairing, commands and lifecycle transitions.
 - Emulator tests cover unauthenticated access, ownership, approval, single-controller access, sequential allow-listed commands, expiry, unknown fields and revocation.
-- GitHub Actions validation run #173 (run ID 50395986319) completed successfully on 2026-12-18. Both the JavaScript/project validation job and the Firebase database-rules job passed.
-- The quiz directional-navigation fix is committed. Dedicated Node.js tests passed in GitHub Actions run #1 (run ID 50450750138); the main project JavaScript validation job also passed in run #180 (run ID 50450750105). The Firebase database-rules job in run #180 was still installing dependencies at the time of this update.
 - Web QR pairing, phone-to-TV interaction, session ending/reconnect and second-phone rejection were exercised by the owner in the web prototype.
-- Android TV WebView wrapper APK built successfully in an earlier GitHub Actions run; it has not yet been installed and tested on the physical TV.
+
+## Automated checks and Android build — verified 2026-12-19
+- Quiz directional-navigation tests passed in GitHub Actions run #1 (run ID 50450750138).
+- Main TV LINK validation run #180 (run ID 50450750105) completed successfully, including the Firebase Realtime Database rules job.
+- Main TV LINK validation run #181 (run ID 50450785162) completed successfully.
+- Android TV debug APK build run #3 (run ID 50451895228) completed successfully. Both the Gradle build and artifact upload steps passed.
+- The Android app version is 0.1.1 (versionCode 2), committed as df2487c511d88b05723c9b063c90ce9c0174597e.
+- The workflow artifact is named tv-link-android-tv-debug and is available until 2027-01-02 06:01 UTC.
+- The extracted APK was inspected as an Android package. This confirms package-file structure, not installation or runtime behaviour.
 
 ## Audit finding fixed
-- The TV client attempted to reveal a `renew-session` button when a pending QR session expired, but the TV HTML did not contain that button. The missing button was added.
+- The TV client attempted to reveal a renew-session button when a pending QR session expired, but the TV HTML did not contain that button. The missing button was added.
 
 ## Quiz navigation fix completed
-- Quiz directional movement is now isolated in `web/shared/quiz-navigation.js` and used by the TV client.
+- Quiz directional movement is isolated in web/shared/quiz-navigation.js and used by the TV client.
 - Left/right remain within the current row; up/down remain within the current column; movement is clamped at grid edges.
 - Automated tests cover all four directions, all four grid edges, unknown commands and invalid positions.
 - Dedicated quiz-navigation tests and the main JavaScript validation job passed in GitHub Actions. Physical TV confirmation remains outstanding.
@@ -36,12 +42,11 @@ Last reviewed: 2026-12-19 (quiz navigation fix)
 - Physical TV installation and end-to-end tests inside the APK are still outstanding.
 
 ## Required next work
-1. Complete the Firebase database-rules job in validation run #180 and investigate any failure.
-2. Obtain the current Android TV APK build, install it on the physical Téléfunken Android 11 TV, and complete `docs/PHYSICAL-TV-TEST.md`.
-3. Fix any issues found in the physical-device test and repeat the affected checks.
-4. Only after successful physical testing, proceed to the next agreed project stage and implement further service/game destinations.
-5. Design a separate room/player data model for multiplayer; do not weaken the existing single-controller security rules.
-6. Add emulator tests for every new command and room permission before enabling those features.
+1. Install Android TV APK 0.1.1 on the physical Téléfunken Android 11 TV and complete docs/PHYSICAL-TV-TEST.md.
+2. Fix any issues found in the physical-device test and repeat the affected checks.
+3. Only after successful physical testing, proceed to the next agreed project stage and implement further service/game destinations.
+4. Design a separate room/player data model for multiplayer; do not weaken the existing single-controller security rules.
+5. Add emulator tests for every new command and room permission before enabling those features.
 
 ## Quality and release rules
 - Never mark a feature complete because it is only planned or represented by a static screen.
