@@ -2,6 +2,7 @@
 // Live pairing is enabled only after the owner confirmed deployment of reviewed rules.
 import { PAIRING_ENABLED, SESSION_LIFETIME_MS } from "./pairing-config.js";
 import { moveQuizSelection } from "./quiz-navigation.js";
+import { processCommandSnapshot } from "./command-sequence.js";
 
 const message = document.getElementById("tv-message");
 const title = document.getElementById("tv-title");
@@ -190,6 +191,7 @@ async function startTv() {
   let countdownInterval = null;
   let pendingControllerUid = null;
   let lastCommandSeq = 0;
+  let hasReceivedInitialSnapshot = false;
   let sessionState = "pending";
 
   await set(sessionRef, {
@@ -252,6 +254,13 @@ async function startTv() {
     }
 
     const data = snapshot.val();
+    const commandUpdate = processCommandSnapshot(
+      data.command,
+      lastCommandSeq,
+      !hasReceivedInitialSnapshot
+    );
+    hasReceivedInitialSnapshot = true;
+    lastCommandSeq = commandUpdate.lastSequence;
     if (Number.isFinite(data.expiresAt) && data.expiresAt !== expiresAt) {
       expiresAt = data.expiresAt;
       updateCountdown();
@@ -289,10 +298,7 @@ async function startTv() {
       if (approvalCard) approvalCard.hidden = true;
       setMessage("الهاتف مربوط بنجاح. تنجم توا تستعمل أزرار التحكّم.");
       updateCountdown();
-      if (data.command && data.command.seq > lastCommandSeq) {
-        lastCommandSeq = data.command.seq;
-        handleRemoteCommand(data.command.action);
-      }
+      if (commandUpdate.action) handleRemoteCommand(commandUpdate.action);
     }
   }, (error) => {
     console.error("TV LINK session listener:", error);
