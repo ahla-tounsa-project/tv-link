@@ -60,6 +60,7 @@ for (const htmlPath of ["web/tv/index.html", "web/controller/index.html"]) {
 const jsFiles = [
   "web/shared/firebase-config.js",
   "web/shared/firebase-client.js",
+  "web/shared/rtc-photo-session.js",
   "web/shared/pairing-config.js",
   "web/shared/tv.js",
   "web/controller/controller.js",
