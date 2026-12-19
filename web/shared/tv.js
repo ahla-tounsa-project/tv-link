@@ -184,7 +184,7 @@ async function startTv() {
     return;
   }
 
-  const { ensureAnonymousAuthentication, firebaseDatabase, ref, set, update, onValue } = await import("./firebase-client.js");
+  const { ensureAnonymousAuthentication, firebaseDatabase, ref, set, update, onValue, remove } = await import("./firebase-client.js");
   setMessage("نتثبتوا من هوية التلفزة...");
   const user = await ensureAnonymousAuthentication();
 
@@ -199,6 +199,14 @@ async function startTv() {
   let photoPeer = null;
   let photoPeerStarting = false;
   let photoObjectUrl = null;
+  let rtcCleanupPromise = null;
+  const purgeRtcSignaling = () => {
+    if (!rtcCleanupPromise) {
+      rtcCleanupPromise = remove(ref(firebaseDatabase, "rtcSessions/" + sessionId))
+        .catch((error) => { console.warn("TV LINK signaling cleanup:", error); });
+    }
+    return rtcCleanupPromise;
+  };
   const closePhotoPeer = () => {
     photoPeer?.close();
     photoPeer = null;
@@ -297,6 +305,7 @@ async function startTv() {
 
     if (data.status === "closed") {
       closePhotoPeer();
+      purgeRtcSignaling();
       setMessage("تم إنهاء جلسة الربط.");
       if (approvalCard) approvalCard.hidden = true;
       if (qrWrap) qrWrap.hidden = true;
@@ -326,7 +335,10 @@ async function startTv() {
             if (photoPresentation) photoPresentation.hidden = false;
             setMessage("وصلت الصورة من الهاتف.");
           },
-          onState: (state) => { if (state === "failed" || state === "disconnected") setMessage("اتصال نقل الصورة انقطع. عاود الربط إذا لزم."); },
+          onState: (state) => {
+            if (state === "connected") purgeRtcSignaling();
+            if (state === "failed" || state === "disconnected") setMessage("اتصال نقل الصورة انقطع. عاود الربط إذا لزم.");
+          },
           onError: (error) => { console.error("TV LINK photo transfer:", error); setMessage("تعذّر استقبال الصورة. جرّب صورة أخرى أو أعد الربط."); }
         })).then((peer) => { if (sessionState !== "paired") peer.close(); else photoPeer = peer; photoPeerStarting = false; })
           .catch((error) => { photoPeerStarting = false; console.error(error); setMessage("تعذّر تشغيل استقبال الصور."); });
@@ -347,6 +359,7 @@ async function startTv() {
     try {
       await update(sessionRef, { status: "closed" });
       closePhotoPeer();
+      await purgeRtcSignaling();
       sessionState = "closed";
       if (qrWrap) qrWrap.hidden = true;
       if (approvalCard) approvalCard.hidden = true;
