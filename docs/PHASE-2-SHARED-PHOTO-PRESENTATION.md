@@ -55,14 +55,16 @@ Why:
 - Added dedicated Firebase Realtime Database rules under `rtcSessions/$sessionId` for one-time offer/answer records and per-sender ICE candidates. Reads and writes are scoped to the paired TV owner and approved controller; signaling shape and field sizes are bounded, ICE candidates are limited to 64 fixed numeric slots per sender, and unknown fields are rejected.
 - Kept signaling outside the broadly readable session subtree so the phone cannot read its own ICE candidates or other signaling records unless explicitly authorized.
 - Added emulator tests for authorized offer/answer exchange, ICE candidate ownership and peer reads, strangers, pending/closed sessions, malformed/oversized payloads, duplicate descriptions, and unexpected fields. CI is currently running these tests.
-- Not yet implemented: WebRTC offer/answer/ICE client lifecycle, phone picker/resize UI, TV full-screen photo view, and device-to-device transfer.
+- Implemented in the draft branch: WebRTC offer/answer/ICE lifecycle, phone-side local image resizing and picker, bounded data-channel chunk sending, and TV-side full-screen photo rendering. The connection uses a public STUN server only; no TURN service or cloud image storage is configured.
+- Still requires end-to-end browser/device validation. STUN-only connectivity can fail on some networks, and the TV WebView must be tested on the target Téléfunken before this service can be called complete.
 
 ## Implementation slices and acceptance checks
 
 ### A. Signaling and rules
 - [x] Add a separate signaling path and narrowly scoped owner/controller permissions.
 - [x] Add emulator tests for owner/approved-controller access and rejection of strangers, pending phones, closed sessions, malformed signaling, oversized descriptions/candidates, duplicate descriptions, excessive candidate counts, and unexpected fields.
-- [ ] Confirm the full Firebase emulator suite remains green in CI.
+- [x] Confirm the Firebase emulator rules suite and photo/interaction tests in CI (run #211).
+- [ ] Validate the complete WebRTC transfer between the target Android TV and a real phone.
 
 ### B. Peer transport
 - Add a small shared WebRTC transport module with deterministic lifecycle and timeout handling.
