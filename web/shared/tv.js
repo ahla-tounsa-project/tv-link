@@ -1,7 +1,8 @@
 // TV LINK TV-side pairing client and phone-driven home navigation.
 // Live pairing is enabled only after the owner confirmed deployment of reviewed rules.
 import { PAIRING_ENABLED, SESSION_LIFETIME_MS } from "./pairing-config.js";
-import { mapTvRemoteKey, moveQuizSelection } from "./quiz-navigation.js";
+import { mapTvRemoteKey } from "./quiz-navigation.js";
+import { GAME_CATALOG, createGameState, moveGameSelection, answerGameQuestion, advanceGame } from "./game-engine.js";
 import { processCommandSnapshot } from "./command-sequence.js";
 
 const message = document.getElementById("tv-message");
@@ -29,13 +30,6 @@ const quizAnswers = document.getElementById("quiz-answers");
 const quizMeta = document.getElementById("quiz-meta");
 const quizFeedback = document.getElementById("quiz-feedback");
 const quizScore = document.getElementById("quiz-score");
-const quizQuestions = [
-  { q: "شنوّة أكبر كوكب في المجموعة الشمسية؟", a: ["الأرض", "المشتري", "المريخ", "الزهرة"], correct: 1, fact: "المشتري هو أكبر كواكب المجموعة الشمسية." },
-  { q: "قدّاش عدد قارات العالم؟", a: ["5", "6", "7", "8"], correct: 2, fact: "التقسيم الشائع يعتمد سبع قارات." },
-  { q: "شنوّة الغاز اللي تمتصّه النباتات في عملية التركيب الضوئي؟", a: ["الأكسجين", "النيتروجين", "ثاني أكسيد الكربون", "الهيدروجين"], correct: 2, fact: "النباتات تستعمل ثاني أكسيد الكربون مع الماء والضوء." },
-  { q: "شنوّة عاصمة اليابان؟", a: ["سيول", "طوكيو", "بكين", "بانكوك"], correct: 1, fact: "طوكيو هي عاصمة اليابان." },
-  { q: "قدّاش عدد أضلاع الشكل السداسي؟", a: ["5", "6", "7", "8"], correct: 1, fact: "الشكل السداسي عنده ستة أضلاع." }
-];
 let quiz = null;
 
 function renderServiceSelection() {
@@ -45,20 +39,22 @@ function renderServiceSelection() {
 function renderQuiz() {
   if (!quiz || !quizPanel) return;
   quizPanel.hidden = false;
-  const finished = quiz.index >= quizQuestions.length;
+  const finished = quiz.index >= quiz.questions.length;
   if (finished) {
-    if (quizTitle) quizTitle.textContent = "كملت التحدّي!";
-    if (quizQuestion) quizQuestion.textContent = `نتيجتك: ${quiz.score} من ${quizQuestions.length}`;
+    const game = GAME_CATALOG.find(item => item.id === quiz.gameId);
+    if (quizTitle) quizTitle.textContent = "كملت اللعبة!";
+    if (quizQuestion) quizQuestion.textContent = `نتيجتك: ${quiz.score} من ${quiz.questions.length}`;
     if (quizAnswers) quizAnswers.replaceChildren();
-    if (quizMeta) quizMeta.textContent = "النتيجة النهائية";
+    if (quizMeta) quizMeta.textContent = game?.title || "النتيجة النهائية";
     if (quizFeedback) quizFeedback.textContent = "اضغط اختيار أو ابدأ لإعادة اللعب، أو الرئيسية للرجوع.";
-    if (quizScore) quizScore.textContent = `النقاط: ${quiz.score} / ${quizQuestions.length}`;
+    if (quizScore) quizScore.textContent = `النقاط: ${quiz.score} / ${quiz.questions.length}`;
     return;
   }
-  const item = quizQuestions[quiz.index];
-  if (quizTitle) quizTitle.textContent = "تحدّي المعرفة";
+  const item = quiz.questions[quiz.index];
+  const game = GAME_CATALOG.find(entry => entry.id === quiz.gameId);
+  if (quizTitle) quizTitle.textContent = game?.title || "لعبة تفاعلية";
   if (quizQuestion) quizQuestion.textContent = item.q;
-  if (quizMeta) quizMeta.textContent = `السؤال ${quiz.index + 1} من ${quizQuestions.length}`;
+  if (quizMeta) quizMeta.textContent = `السؤال ${quiz.index + 1} من ${quiz.questions.length}`;
   if (quizScore) quizScore.textContent = `النقاط: ${quiz.score}`;
   if (quizFeedback) quizFeedback.textContent = quiz.answered
     ? (quiz.lastCorrect ? `إجابة صحيحة! ${item.fact}` : `موش صحيح. ${item.fact}`)
@@ -77,12 +73,12 @@ function renderQuiz() {
   }
 }
 
-function startQuiz() {
-  quiz = { index: 0, selected: 0, answered: false, score: 0, lastCorrect: false };
+function startQuiz(gameId = "trivia") {
+  quiz = createGameState(gameId);
   if (document.getElementById("tv-services")) document.getElementById("tv-services").hidden = true;
   if (quizPanel) quizPanel.hidden = false;
   renderQuiz();
-  setMessage("بدأت لعبة الأسئلة. جاوب من هاتفك!");
+  setMessage("بدأت اللعبة. جاوب من هاتفك أو باستعمال ريموت التلفزة!");
 }
 
 function exitQuiz() {
@@ -96,41 +92,33 @@ function exitQuiz() {
 }
 
 function answerQuiz() {
-  if (!quiz) return;
-  if (quiz.index >= quizQuestions.length) { startQuiz(); return; }
-  if (quiz.answered) return;
-  const item = quizQuestions[quiz.index];
-  quiz.lastCorrect = quiz.selected === item.correct;
-  if (quiz.lastCorrect) quiz.score += 1;
-  quiz.answered = true;
+  if (!quiz || quiz.index >= quiz.questions.length || quiz.answered) return;
+  quiz = answerGameQuestion(quiz);
   renderQuiz();
   setMessage(quiz.lastCorrect ? "إجابة صحيحة!" : "الإجابة موش صحيحة. شوف التفسير على التلفزة.");
 }
 
 function advanceQuiz() {
   if (!quiz) return;
-  if (quiz.index >= quizQuestions.length) { startQuiz(); return; }
+  if (quiz.index >= quiz.questions.length) { startQuiz(quiz.gameId); return; }
   if (!quiz.answered) {
     if (quizFeedback) quizFeedback.textContent = "جاوب على السؤال قبل ما تتعدّى.";
     return;
   }
-  quiz.index += 1;
-  quiz.selected = 0;
-  quiz.answered = false;
-  quiz.lastCorrect = false;
+  quiz = advanceGame(quiz);
   renderQuiz();
-  if (quiz.index >= quizQuestions.length) setMessage("وفّى التحدّي! شوف نتيجتك على التلفزة.");
+  if (quiz.index >= quiz.questions.length) setMessage("وفّات اللعبة! شوف نتيجتك على التلفزة.");
 }
 
 function handleRemoteCommand(action) {
   if (quiz) {
     if (action === "home" || action === "back") { exitQuiz(); return; }
-    if (quiz.index >= quizQuestions.length) {
+    if (quiz.index >= quiz.questions.length) {
       if (action === "select" || action === "start" || action === "next") startQuiz();
       return;
     }
     if (!quiz.answered && ["left", "right", "up", "down"].includes(action)) {
-      quiz.selected = moveQuizSelection(quiz.selected, action);
+      quiz.selected = moveGameSelection(quiz, action);
     }
     else if (action === "select" || action === "start") answerQuiz();
     else if (action === "next") advanceQuiz();
@@ -148,7 +136,7 @@ function handleRemoteCommand(action) {
   else if (action === "next") selectedServiceIndex = Math.min(last, selectedServiceIndex + 1);
   else if (action === "back") selectedServiceIndex = Math.max(0, selectedServiceIndex - 1);
   else if (action === "start" || action === "select") {
-    if (selectedServiceIndex === 1) { startQuiz(); return; }
+    if (selectedServiceIndex >= 1 && selectedServiceIndex <= 3) { startQuiz(GAME_CATALOG[selectedServiceIndex - 1].id); return; }
     const selected = serviceItems[selectedServiceIndex];
     const heading = selected?.querySelector("h3")?.textContent || "التجارب التفاعلية";
     if (title) title.textContent = heading;
