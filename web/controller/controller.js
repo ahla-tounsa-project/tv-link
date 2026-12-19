@@ -148,7 +148,7 @@ async function startController() {
           const peer = await startPhonePhotoPeer({
             sessionId, uid: user.uid, remoteUid: currentData.ownerUid, database: firebaseDatabase,
             onChannel: () => { photoChannelReady = true; if (photoButton) photoButton.disabled = false; if (photoStatus) photoStatus.textContent = "الاتصال بالتلفزة جاهز لإرسال صورة."; },
-            onState: (state) => { if (state === "failed" || state === "disconnected" || state === "closed") { photoChannelReady = false; if (photoButton) photoButton.disabled = true; if (photoStatus) photoStatus.textContent = "اتصال الصور موش متاح حالياً."; } },
+            onState: (state, channel) => { if (state === "connected" && channel?.readyState === "open") { photoChannelReady = true; if (photoButton) photoButton.disabled = false; if (photoStatus) photoStatus.textContent = "الاتصال بالتلفزة جاهز لإرسال صورة."; } else if (state === "failed" || state === "disconnected" || state === "closed") { photoChannelReady = false; if (photoButton) photoButton.disabled = true; if (photoStatus) photoStatus.textContent = "اتصال الصور موش متاح حالياً."; } },
             onError: (error) => { console.error("TV LINK photo channel:", error); if (photoStatus) photoStatus.textContent = error.message || "تعذّر الاتصال بالصور."; }
           });
           if (!paired) peer.close();
