@@ -222,14 +222,14 @@ test("WebRTC offer and answer signaling is restricted to the paired phone and TV
 
   const offer = { type: "offer", sdp: "v=0\\r\\nexample-offer" };
   const answer = { type: "answer", sdp: "v=0\\r\\nexample-answer" };
-  await assertSucceeds(set(ref(phone, `sessions/${sessionId}/rtc/offer`), offer));
-  await assertSucceeds(get(ref(owner, `sessions/${sessionId}/rtc/offer`)));
-  await assertFails(get(ref(stranger, `sessions/${sessionId}/rtc/offer`)));
-  await assertFails(set(ref(stranger, `sessions/${sessionId}/rtc/offer`), offer));
-  await assertSucceeds(set(ref(owner, `sessions/${sessionId}/rtc/answer`), answer));
-  await assertSucceeds(get(ref(phone, `sessions/${sessionId}/rtc/answer`)));
-  await assertFails(get(ref(stranger, `sessions/${sessionId}/rtc/answer`)));
-  await assertFails(set(ref(phone, `sessions/${sessionId}/rtc/answer`), answer));
+  await assertSucceeds(set(ref(phone, `rtcSessions/${sessionId}/offer`), offer));
+  await assertSucceeds(get(ref(owner, `rtcSessions/${sessionId}/offer`)));
+  await assertFails(get(ref(stranger, `rtcSessions/${sessionId}/offer`)));
+  await assertFails(set(ref(stranger, `rtcSessions/${sessionId}/offer`), offer));
+  await assertSucceeds(set(ref(owner, `rtcSessions/${sessionId}/answer`), answer));
+  await assertSucceeds(get(ref(phone, `rtcSessions/${sessionId}/answer`)));
+  await assertFails(get(ref(stranger, `rtcSessions/${sessionId}/answer`)));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/answer`), answer));
 });
 
 test("WebRTC signaling rejects malformed, oversized, duplicate, and unexpected data", async () => {
@@ -242,20 +242,20 @@ test("WebRTC signaling rejects malformed, oversized, duplicate, and unexpected d
     });
   });
 
-  await assertFails(set(ref(phone, `sessions/${sessionId}/rtc/offer`), { type: "answer", sdp: "x" }));
-  await assertFails(set(ref(phone, `sessions/${sessionId}/rtc/offer`), { type: "offer", sdp: "x".repeat(12_001) }));
-  await assertFails(set(ref(phone, `sessions/${sessionId}/rtc/offer`), { type: "offer", sdp: "x", extra: true }));
-  await assertSucceeds(set(ref(phone, `sessions/${sessionId}/rtc/offer`), { type: "offer", sdp: "valid" }));
-  await assertFails(set(ref(phone, `sessions/${sessionId}/rtc/offer`), { type: "offer", sdp: "replacement" }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "answer", sdp: "x" }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "x".repeat(12_001) }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "x", extra: true }));
+  await assertSucceeds(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "valid" }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "replacement" }));
 
   const candidate = { candidate: "candidate:1 1 udp 1 192.0.2.1 1234 typ host", sdpMid: "0", sdpMLineIndex: 0 };
-  await assertSucceeds(set(ref(phone, `sessions/${sessionId}/rtc/ice/phone-one/candidate_1`), candidate));
-  await assertSucceeds(get(ref(owner, `sessions/${sessionId}/rtc/ice/phone-one`)));
-  await assertFails(get(ref(phone, `sessions/${sessionId}/rtc/ice/phone-one`)));
-  await assertFails(set(ref(phone, `sessions/${sessionId}/rtc/ice/phone-one/candidate_2`), { ...candidate, candidate: "x".repeat(2049) }));
-  await assertFails(set(ref(phone, `sessions/${sessionId}/rtc/ice/phone-one/candidate_3`), { ...candidate, surprise: true }));
-  await assertFails(set(ref(owner, `sessions/${sessionId}/rtc/ice/phone-one/forged`), candidate));
-  await assertFails(set(ref(phone, `sessions/${sessionId}/rtc/ice/phone-two/forged`), candidate));
+  await assertSucceeds(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/candidate_1`), candidate));
+  await assertSucceeds(get(ref(owner, `rtcSessions/${sessionId}/ice/phone-one`)));
+  await assertFails(get(ref(phone, `rtcSessions/${sessionId}/ice/phone-one`)));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/candidate_2`), { ...candidate, candidate: "x".repeat(2049) }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/candidate_3`), { ...candidate, surprise: true }));
+  await assertFails(set(ref(owner, `rtcSessions/${sessionId}/ice/phone-one/forged`), candidate));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-two/forged`), candidate));
 });
 
 test("pending and closed sessions cannot use WebRTC signaling", async () => {
@@ -267,12 +267,12 @@ test("pending and closed sessions cannot use WebRTC signaling", async () => {
       pendingControllerUid: "phone-one"
     });
   });
-  await assertFails(set(ref(phone, `sessions/${sessionId}/rtc/offer`), { type: "offer", sdp: "pending" }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "pending" }));
   await env.withSecurityRulesDisabled(async (context) => {
     await set(ref(context.database(), `sessions/${sessionId}`), {
       ownerUid: "tv-owner", status: "closed", expiresAt: Date.now() + 120_000,
       controllerUid: "phone-one"
     });
   });
-  await assertFails(set(ref(owner, `sessions/${sessionId}/rtc/answer`), { type: "answer", sdp: "closed" }));
+  await assertFails(set(ref(owner, `rtcSessions/${sessionId}/answer`), { type: "answer", sdp: "closed" }));
 });
