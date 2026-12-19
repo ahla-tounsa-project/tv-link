@@ -1,11 +1,11 @@
-name: Quiz navigation tests
+name: TV interaction tests
 
 on:
   push:
     branches: [main]
     paths:
       - "web/shared/**"
-      - "tests/quiz-navigation.test.mjs"
+      - "tests/**"
       - "package.json"
       - ".github/workflows/quiz-navigation.yml"
   workflow_dispatch:
@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  quiz-navigation:
+  tv-interaction:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -23,5 +23,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run quiz navigation tests
-        run: npm run test:quiz
+      - name: Run TV interaction tests
+        run: npm run test:interaction
