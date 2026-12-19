@@ -249,11 +249,11 @@ test("WebRTC signaling rejects malformed, oversized, duplicate, and unexpected d
   await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "replacement" }));
 
   const candidate = { candidate: "candidate:1 1 udp 1 192.0.2.1 1234 typ host", sdpMid: "0", sdpMLineIndex: 0 };
-  await assertSucceeds(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/candidate_1`), candidate));
+  await assertSucceeds(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/0`), candidate));
   await assertSucceeds(get(ref(owner, `rtcSessions/${sessionId}/ice/phone-one`)));
   await assertFails(get(ref(phone, `rtcSessions/${sessionId}/ice/phone-one`)));
-  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/candidate_2`), { ...candidate, candidate: "x".repeat(2049) }));
-  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/candidate_3`), { ...candidate, surprise: true }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/1`), { ...candidate, candidate: "x".repeat(2049) }));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/2`), { ...candidate, surprise: true }));
   await assertFails(set(ref(owner, `rtcSessions/${sessionId}/ice/phone-one/forged`), candidate));
   await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-two/forged`), candidate));
 });
@@ -289,13 +289,13 @@ test("ICE candidate storage is capped per sender and unreadable by strangers", a
       controllerUid: "phone-one"
     });
     const candidates = Object.fromEntries(Array.from({ length: 64 }, (_, i) => [
-      `candidate_${i}`,
+      String(i),
       { candidate: `candidate:${i}`, sdpMid: "0", sdpMLineIndex: 0 }
     ]));
     await set(ref(db, `rtcSessions/${sessionId}/ice/phone-one`), candidates);
   });
   await assertFails(get(ref(stranger, `rtcSessions/${sessionId}/ice/phone-one`)));
-  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/candidate_65`), {
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/64`), {
     candidate: "candidate:65", sdpMid: "0", sdpMLineIndex: 0
   }));
 });
