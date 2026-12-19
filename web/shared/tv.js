@@ -231,22 +231,18 @@ async function startTv() {
   if (countdown) countdown.hidden = false;
   if (pairHelp) pairHelp.textContent = "امسح الرمز بالهاتف. التلفزة لازمها توافق قبل ما يبدأ التحكّم.";
   setMessage("نستناو في طلب ربط من الهاتف...");
-  if (footer) footer.textContent = "الجلسة تبقى مفتوحة حتى إنهائها";
+  if (footer) footer.textContent = "تنتهي صلاحية الجلسة بعد 5 دقائق من إنشائها.";
 
   const updateCountdown = () => {
-    if (sessionState === "paired") {
-      if (countdown) countdown.textContent = "الجلسة مفتوحة حتى تختار إنهاءها.";
-      return;
-    }
     const remaining = Math.max(0, expiresAt - Date.now());
     const minutes = Math.floor(remaining / 60000);
     const seconds = Math.floor((remaining % 60000) / 1000);
     if (countdown) countdown.textContent = remaining > 0
-      ? `صلاحية رمز الربط: ${minutes}:${String(seconds).padStart(2, "0")}`
-      : "انتهت صلاحية رمز الربط.";
+      ? `${sessionState === "paired" ? "صلاحية الجلسة" : "صلاحية رمز الربط"}: ${minutes}:${String(seconds).padStart(2, "0")}`
+      : "انتهت صلاحية الجلسة.";
     if (remaining === 0 && sessionState !== "closed") {
       sessionState = "expired";
-      setMessage("انتهت مدة رمز الربط. أنشئ جلسة جديدة للمتابعة.");
+      setMessage("انتهت صلاحية الجلسة. أنشئ جلسة جديدة للمتابعة.");
       if (approvalCard) approvalCard.hidden = true;
       if (qrWrap) qrWrap.hidden = true;
       if (endSessionButton) endSessionButton.hidden = true;
@@ -282,9 +278,9 @@ async function startTv() {
     }
     sessionState = data.status;
 
-    if (data.status !== "paired" && Date.now() >= data.expiresAt) {
+    if (Date.now() >= data.expiresAt) {
       sessionState = "expired";
-      setMessage("انتهت مدة رمز الربط. أعد فتح TV LINK لإنشاء جلسة جديدة.");
+      setMessage("انتهت صلاحية الجلسة. أنشئ جلسة جديدة للمتابعة.");
       if (approvalCard) approvalCard.hidden = true;
       if (qrWrap) qrWrap.hidden = true;
       if (endSessionButton) endSessionButton.hidden = true;

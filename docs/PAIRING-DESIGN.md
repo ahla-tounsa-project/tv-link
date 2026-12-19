@@ -1,6 +1,6 @@
 # TV LINK — Pairing Design (Phase 0)
 
-Status: the reviewed rules and the gated browser pairing client are merged into `main`. The client remains disabled by `PAIRING_ENABLED = false`; production Firebase rules remain deny-all and have not been deployed.
+Status: the browser pairing client and an initial Realtime Database ruleset are present in `main`. The checked-in `web/shared/pairing-config.js` currently sets `PAIRING_ENABLED = true`, while this document previously claimed it was false. The repository alone cannot prove which rules are deployed in the Firebase console. Treat production rule deployment and live pairing safety as unverified until the owner checks the dedicated Firebase project's actual rules. PR #11 adds server-time expiry enforcement for paired sessions and remains unmerged.
 
 ## Decision
 
@@ -71,4 +71,4 @@ Do not enable live pairing or advertise it as ready until every applicable test 
 
 ## Current state
 
-The pairing client is committed to `main`, but its live feature gate remains off. The production database remains deny-all. No live QR pairing, realtime command, or physical-device compatibility test has been completed.
+The pairing client and an initial ruleset are committed to `main`. The code feature gate is currently on (`PAIRING_ENABLED = true`); the checked-in rules permit authenticated pairing, but the actual deployed Firebase rules have not been independently verified in the console. PR #11 adds expiry enforcement for paired sessions and is not yet merged. Do not infer production security or readiness from the code flag or passing emulator tests. Physical Android TV / remote compatibility remains unverified.
