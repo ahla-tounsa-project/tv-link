@@ -21,6 +21,8 @@ jobs:
           node-version: 24
       - name: Validate project files and JavaScript syntax
         run: node scripts/validate.mjs
+      - name: Test remote navigation and command sequencing
+        run: node --test tests/quiz-navigation.test.mjs tests/command-sequence.test.mjs
 
   database-rules:
     runs-on: ubuntu-latest
