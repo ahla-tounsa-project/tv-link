@@ -12,7 +12,6 @@ const required = [
   "web/shared/rtc-photo-session.js",
   "web/shared/firebase-config.js",
   "web/shared/firebase-client.js",
-  "web/shared/rtc-photo-session.js",
   "web/shared/pairing-config.js",
   "web/shared/tv.js",
   "web/shared/command-sequence.js",
