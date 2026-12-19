@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { after, before, beforeEach, test } from "node:test";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { ref, set, update, get } from "firebase/database";
+import { ref, set, update, get, remove } from "firebase/database";
 
 const rules = fs.readFileSync(new URL("../database.rules.json", import.meta.url), "utf8");
 let env;
