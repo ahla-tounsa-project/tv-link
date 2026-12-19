@@ -36,6 +36,9 @@ export function mapTvRemoteKey(key, keyCode = 0) {
   if (keys[normalized]) return keys[normalized];
   return ({
     13: "select",
+    62: "select",
+    66: "select",
+    3: "home",
     19: "up",
     20: "down",
     21: "left",
