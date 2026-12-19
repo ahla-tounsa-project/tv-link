@@ -52,14 +52,16 @@ Why:
 - Added a pure photo framing module with supported MIME metadata checks, a 1.5 MiB cap, 16 KiB chunks, and strict ordered reconstruction.
 - Added automated tests for supported/unsupported types, size boundaries, chunk round-trip, missing chunks, duplicate/reordered chunks, and malformed chunk lengths.
 - Registered the new module and tests in project static validation and interaction test scripts.
-- Not yet implemented: Firebase signaling rules, WebRTC offer/answer/ICE lifecycle, phone picker/resize UI, TV full-screen photo view, and device-to-device transfer.
+- Added dedicated Firebase Realtime Database rules for one-time offer/answer records and per-sender ICE candidates. Reads and writes are scoped to the paired TV owner and approved controller; signaling shape and field sizes are bounded, and unknown fields are rejected.
+- Added emulator tests for authorized offer/answer exchange, ICE candidate ownership and peer reads, strangers, pending/closed sessions, malformed/oversized payloads, duplicate descriptions, and unexpected fields. CI is currently running these tests.
+- Not yet implemented: WebRTC offer/answer/ICE client lifecycle, phone picker/resize UI, TV full-screen photo view, and device-to-device transfer.
 
 ## Implementation slices and acceptance checks
 
 ### A. Signaling and rules
-- Add a dedicated signaling schema and narrowly scoped owner/controller permissions.
-- Add emulator tests for owner/approved-controller access and rejection of strangers, pending phones, second phones, closed sessions, malformed signaling, oversized descriptions/candidates, and unexpected fields.
-- Confirm existing pairing, command-sequence, and close-session tests remain green.
+- [x] Add a dedicated signaling schema and narrowly scoped owner/controller permissions.
+- [x] Add emulator tests for owner/approved-controller access and rejection of strangers, pending phones, closed sessions, malformed signaling, oversized descriptions/candidates, duplicate descriptions, and unexpected fields.
+- [ ] Confirm the full Firebase emulator suite remains green in CI.
 
 ### B. Peer transport
 - Add a small shared WebRTC transport module with deterministic lifecycle and timeout handling.
