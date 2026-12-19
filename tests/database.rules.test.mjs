@@ -313,3 +313,22 @@ test("expired pending sessions cannot create WebRTC signaling", async () => {
   await assertFails(set(ref(phone, `rtcSessions/${sessionId}/offer`), { type: "offer", sdp: "expired" }));
   await assertFails(set(ref(owner, `rtcSessions/${sessionId}/answer`), { type: "answer", sdp: "expired" }));
 });
+
+
+test("only the TV owner can purge signaling metadata after pairing", async () => {
+  const owner = env.authenticatedContext("tv-owner").database();
+  const phone = env.authenticatedContext("phone-one").database();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.database();
+    await set(ref(db, `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "paired", expiresAt: Date.now() + 120_000,
+      controllerUid: "phone-one"
+    });
+    await set(ref(db, `rtcSessions/${sessionId}`), {
+      offer: { type: "offer", sdp: "offer" },
+      answer: { type: "answer", sdp: "answer" }
+    });
+  });
+  await assertFails(remove(ref(phone, `rtcSessions/${sessionId}`)));
+  await assertSucceeds(remove(ref(owner, `rtcSessions/${sessionId}`)));
+});
