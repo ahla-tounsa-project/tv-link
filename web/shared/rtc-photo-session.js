@@ -127,8 +127,8 @@ export async function startPhonePhotoPeer({ sessionId, uid, remoteUid, database,
   let channel = peer.createDataChannel("tv-link-photo", { ordered: true });
   channel.binaryType = "arraybuffer";
   channel.addEventListener("open", () => onChannel?.(channel));
-  channel.addEventListener("close", () => onState?.("closed"));
-  peer.addEventListener("connectionstatechange", () => onState?.(peer.connectionState));
+  channel.addEventListener("close", () => onState?.("closed", channel));
+  peer.addEventListener("connectionstatechange", () => onState?.(peer.connectionState, channel));
   attachLocalIce(peer, paths.localIce, onError);
   stops.push(listenForRemoteIce(peer, paths.remoteIce, pendingCandidates, seenCandidates, onError));
 
@@ -166,7 +166,10 @@ export async function startPhonePhotoPeer({ sessionId, uid, remoteUid, database,
       channel.send(JSON.stringify({ kind: "photo-start", type: blob.type, size: bytes.byteLength, total: chunks.length }));
       let sent = 0;
       for (const chunk of chunks) {
+        const waitStarted = Date.now();
         while (channel.bufferedAmount > MAX_BUFFERED_BYTES) {
+          if (channel.readyState !== "open") throw new Error("انقطع الاتصال أثناء إرسال الصورة.");
+          if (Date.now() - waitStarted > 30000) throw new Error("إرسال الصورة توقّف بسبب بطء الاتصال.");
           await new Promise((resolve) => window.setTimeout(resolve, 30));
         }
         channel.send(chunk.bytes);
