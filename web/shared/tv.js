@@ -328,7 +328,7 @@ async function startTv() {
           },
           onState: (state) => { if (state === "failed" || state === "disconnected") setMessage("اتصال نقل الصورة انقطع. عاود الربط إذا لزم."); },
           onError: (error) => { console.error("TV LINK photo transfer:", error); setMessage("تعذّر استقبال الصورة. جرّب صورة أخرى أو أعد الربط."); }
-        })).then((peer) => { photoPeer = peer; photoPeerStarting = false; })
+        })).then((peer) => { if (sessionState !== "paired") peer.close(); else photoPeer = peer; photoPeerStarting = false; })
           .catch((error) => { photoPeerStarting = false; console.error(error); setMessage("تعذّر تشغيل استقبال الصور."); });
       }
       if (approvalCard) approvalCard.hidden = true;
