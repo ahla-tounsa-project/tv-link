@@ -95,7 +95,7 @@ test("TV can decline a phone request and accept a different phone", async () => 
   await expectSuccess("approved phone can send command", update(ref(nextPhone, `sessions/${sessionId}`), { command: { action: "start", seq: 1 } }));
 });
 
-test("expired pending sessions cannot be joined, but paired sessions remain active", async () => {
+test("expired pending and paired sessions reject joining, reads, and commands", async () => {
   const owner = env.authenticatedContext("tv-expired").database();
   const phone = env.authenticatedContext("phone-expired").database();
   await env.withSecurityRulesDisabled(async (context) => {
@@ -115,7 +115,8 @@ test("expired pending sessions cannot be joined, but paired sessions remain acti
   await assertFails(update(ref(owner, `sessions/${sessionId}`), {
     status: "paired", controllerUid: "phone-expired", pendingControllerUid: null
   }));
-  await assertSucceeds(update(ref(phone, `sessions/${expiredPairedId}`), {
+  await assertFails(get(ref(phone, `sessions/${expiredPairedId}`)));
+  await assertFails(update(ref(phone, `sessions/${expiredPairedId}`), {
     command: { action: "next", seq: 2 }
   }));
   await assertSucceeds(get(ref(owner, `sessions/${sessionId}`)));
@@ -154,7 +155,7 @@ test("owner and phone cannot rewrite protected session identity or lifecycle fie
 });
 
 
-test("paired session remains active past the QR expiry until the TV owner closes it", async () => {
+test("paired session becomes inaccessible and rejects commands after expiry", async () => {
   const owner = env.authenticatedContext("tv-owner").database();
   const phone = env.authenticatedContext("phone-one").database();
   const stranger = env.authenticatedContext("other-phone").database();
@@ -165,8 +166,8 @@ test("paired session remains active past the QR expiry until the TV owner closes
       controllerUid: "phone-one", command: { action: "start", seq: 1 }
     });
   });
-  await assertSucceeds(get(ref(phone, `sessions/${sessionId}`)));
-  await assertSucceeds(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 2 } }));
+  await assertFails(get(ref(phone, `sessions/${sessionId}`)));
+  await assertFails(update(ref(phone, `sessions/${sessionId}`), { command: { action: "next", seq: 2 } }));
   await assertFails(get(ref(stranger, `sessions/${sessionId}`)));
   await assertFails(update(ref(stranger, `sessions/${sessionId}`), { command: { action: "back", seq: 3 } }));
   await assertSucceeds(update(ref(owner, `sessions/${sessionId}`), { status: "closed" }));
