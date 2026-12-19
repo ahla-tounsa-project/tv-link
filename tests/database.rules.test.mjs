@@ -276,3 +276,26 @@ test("pending and closed sessions cannot use WebRTC signaling", async () => {
   });
   await assertFails(set(ref(owner, `rtcSessions/${sessionId}/answer`), { type: "answer", sdp: "closed" }));
 });
+
+
+test("ICE candidate storage is capped per sender and unreadable by strangers", async () => {
+  const owner = env.authenticatedContext("tv-owner").database();
+  const phone = env.authenticatedContext("phone-one").database();
+  const stranger = env.authenticatedContext("phone-two").database();
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.database();
+    await set(ref(db, `sessions/${sessionId}`), {
+      ownerUid: "tv-owner", status: "paired", expiresAt: Date.now() + 120_000,
+      controllerUid: "phone-one"
+    });
+    const candidates = Object.fromEntries(Array.from({ length: 64 }, (_, i) => [
+      `candidate_${i}`,
+      { candidate: `candidate:${i}`, sdpMid: "0", sdpMLineIndex: 0 }
+    ]));
+    await set(ref(db, `rtcSessions/${sessionId}/ice/phone-one`), candidates);
+  });
+  await assertFails(get(ref(stranger, `rtcSessions/${sessionId}/ice/phone-one`)));
+  await assertFails(set(ref(phone, `rtcSessions/${sessionId}/ice/phone-one/candidate_65`), {
+    candidate: "candidate:65", sdpMid: "0", sdpMLineIndex: 0
+  }));
+});
