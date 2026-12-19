@@ -231,7 +231,7 @@ async function startTv() {
   if (countdown) countdown.hidden = false;
   if (pairHelp) pairHelp.textContent = "امسح الرمز بالهاتف. التلفزة لازمها توافق قبل ما يبدأ التحكّم.";
   setMessage("نستناو في طلب ربط من الهاتف...");
-  if (footer) footer.textContent = "الجلسة تبقى مفتوحة حتى إنهائها";
+  if (footer) footer.textContent = "تنتهي صلاحية الجلسة بعد 5 دقائق من إنشائها.";
 
   const updateCountdown = () => {
     const remaining = Math.max(0, expiresAt - Date.now());
@@ -242,7 +242,7 @@ async function startTv() {
       : "انتهت صلاحية الجلسة.";
     if (remaining === 0 && sessionState !== "closed") {
       sessionState = "expired";
-      setMessage("انتهت مدة رمز الربط. أنشئ جلسة جديدة للمتابعة.");
+      setMessage("انتهت صلاحية الجلسة. أنشئ جلسة جديدة للمتابعة.");
       if (approvalCard) approvalCard.hidden = true;
       if (qrWrap) qrWrap.hidden = true;
       if (endSessionButton) endSessionButton.hidden = true;
