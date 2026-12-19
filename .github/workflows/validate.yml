@@ -22,7 +22,7 @@ jobs:
       - name: Validate project files and JavaScript syntax
         run: node scripts/validate.mjs
       - name: Test remote navigation and command sequencing
-        run: node --test tests/quiz-navigation.test.mjs tests/command-sequence.test.mjs
+        run: node --test tests/quiz-navigation.test.mjs tests/command-sequence.test.mjs tests/game-engine.test.mjs
 
   database-rules:
     runs-on: ubuntu-latest
