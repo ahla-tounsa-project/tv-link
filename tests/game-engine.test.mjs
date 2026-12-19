@@ -31,3 +31,28 @@ test("true/false selection stays within its two answers", () => {
 test("unknown game identifiers are rejected", () => {
   assert.throws(() => createGameState("unknown"), /Unknown game/);
 });
+
+test("quick math accepts the correct answer and scores exactly once", () => {
+  let state = createGameState("quick-math");
+  state = { ...state, selected: 2 };
+  state = answerGameQuestion(state);
+  assert.equal(state.lastCorrect, true);
+  assert.equal(state.score, 1);
+  assert.equal(answerGameQuestion(state).score, 1);
+});
+
+test("four-choice navigation follows the two-column TV layout without leaving its bounds", () => {
+  let state = createGameState("trivia");
+  state = { ...state, selected: moveGameSelection(state, "right") };
+  assert.equal(state.selected, 1);
+  state = { ...state, selected: moveGameSelection(state, "right") };
+  assert.equal(state.selected, 1);
+  state = { ...state, selected: moveGameSelection(state, "down") };
+  assert.equal(state.selected, 3);
+  state = { ...state, selected: moveGameSelection(state, "down") };
+  assert.equal(state.selected, 3);
+  state = { ...state, selected: moveGameSelection(state, "left") };
+  assert.equal(state.selected, 2);
+  state = { ...state, selected: moveGameSelection(state, "up") };
+  assert.equal(state.selected, 0);
+});
