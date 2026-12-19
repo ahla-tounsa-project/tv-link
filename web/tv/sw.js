@@ -4,7 +4,7 @@ const SHELL = [
   "./index.html",
   "./manifest.webmanifest",
   "../shared/style.css?v=20261219-1",
-  "../shared/tv.js?v=20261218-5",
+  "../shared/tv.js?v=20261219-1",
   "../shared/pwa.js",
   "../shared/icon.svg"
 ];
