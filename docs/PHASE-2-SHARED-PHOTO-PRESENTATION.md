@@ -1,6 +1,6 @@
 # TV LINK — Phase 2: Shared Photo Presentation
 
-Status: implementation design; not yet shipped.
+Status: transport framing primitives implemented; end-to-end service is not yet shipped.
 
 ## User outcome
 
@@ -46,6 +46,13 @@ Why:
 - The image payload travels only over the negotiated WebRTC data channel and is bounded on both sender and receiver.
 - Closing or replacing a session tears down the data channel and all listeners.
 - Do not weaken the current default-deny rules or broaden the existing command allow-list.
+
+## Current implementation progress
+
+- Added a pure photo framing module with supported MIME metadata checks, a 1.5 MiB cap, 16 KiB chunks, and strict ordered reconstruction.
+- Added automated tests for supported/unsupported types, size boundaries, chunk round-trip, missing chunks, duplicate/reordered chunks, and malformed chunk lengths.
+- Registered the new module and tests in project static validation and interaction test scripts.
+- Not yet implemented: Firebase signaling rules, WebRTC offer/answer/ICE lifecycle, phone picker/resize UI, TV full-screen photo view, and device-to-device transfer.
 
 ## Implementation slices and acceptance checks
 
