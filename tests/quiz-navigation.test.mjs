@@ -47,3 +47,11 @@ test("maps TV back and home keys and ignores unknown keys", async () => {
   assert.equal(mapTvRemoteKey("PageDown"), "next");
   assert.equal(mapTvRemoteKey("Unidentified", 0), null);
 });
+
+
+test("maps Android TV center, space and home key codes", async () => {
+  const { mapTvRemoteKey } = await import("../web/shared/quiz-navigation.js");
+  assert.equal(mapTvRemoteKey("", 66), "select");
+  assert.equal(mapTvRemoteKey("", 62), "select");
+  assert.equal(mapTvRemoteKey("", 3), "home");
+});
