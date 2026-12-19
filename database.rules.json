@@ -73,7 +73,7 @@
           "$senderUid": {
             ".read": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && root.child('sessions').child($sessionId).child('status').val() === 'paired' && ((root.child('sessions').child($sessionId).child('ownerUid').val() === auth.uid && root.child('sessions').child($sessionId).child('controllerUid').val() === $senderUid) || (root.child('sessions').child($sessionId).child('controllerUid').val() === auth.uid && root.child('sessions').child($sessionId).child('ownerUid').val() === $senderUid))",
             "$candidateId": {
-              ".write": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && auth.uid === $senderUid && newData.exists() && !data.exists() && data.parent().numChildren() < 64 && root.child('sessions').child($sessionId).child('status').val() === 'paired' && (root.child('sessions').child($sessionId).child('ownerUid').val() === auth.uid || root.child('sessions').child($sessionId).child('controllerUid').val() === auth.uid) && $candidateId.matches(/^[A-Za-z0-9_-]{1,80}$/)",
+              ".write": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && auth.uid === $senderUid && newData.exists() && !data.exists() && root.child('sessions').child($sessionId).child('status').val() === 'paired' && (root.child('sessions').child($sessionId).child('ownerUid').val() === auth.uid || root.child('sessions').child($sessionId).child('controllerUid').val() === auth.uid) && $candidateId.matches(/^(0|[1-9]|[1-5][0-9]|6[0-3])$/)",
               ".validate": "newData.hasChildren(['candidate', 'sdpMid', 'sdpMLineIndex'])",
               "candidate": {
                 ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2048"
