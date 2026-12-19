@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>TV LINK — ابدأ التجربة</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101827;--panel:#1b293b;--text:#f5f7fb;--muted:#b8c5d5;--accent:#55d6be}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#1e3a50 0,transparent 36%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    main{width:min(100%,720px);padding:clamp(24px,5vw,48px);background:var(--panel);border:1px solid #34465c;border-radius:28px;text-align:center}
+    .mark{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--accent);color:#10202c;font-weight:900;font-size:1.1rem}
+    h1{font-size:clamp(2rem,6vw,3.4rem);margin:20px 0 10px}
+    p{color:var(--muted);line-height:1.8;margin:0 auto 28px;max-width:48ch}
+    nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+    a{display:block;padding:18px;border-radius:16px;background:var(--accent);color:#10202c;text-decoration:none;font-weight:800}
+    a.secondary{background:#43546b;color:var(--text);border:1px solid #62748b}
+    a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+    small{display:block;color:var(--muted);margin-top:24px}
+  </style>
+</head>
+<body>
+  <main>
+    <span class="mark" aria-hidden="true">TV</span>
+    <h1>TV LINK</h1>
+    <p>منظومة تربط هاتفك بالتلفزة الذكية. اختار الواجهة اللي تحب تفتحها وابدأ التجربة.</p>
+    <nav aria-label="اختيار واجهة TV LINK">
+      <a href="./tv/">افتح واجهة التلفزة</a>
+      <a class="secondary" href="./controller/">افتح جهاز التحكّم بالهاتف</a>
+    </nav>
+    <small>يلزم اتصال بالإنترنت. التحكم يتفعّل بعد موافقة التلفزة على طلب الربط.</small>
+  </main>
+</body>
+</html>
