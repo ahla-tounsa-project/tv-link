@@ -63,3 +63,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .quiz-answer.is-wrong{border-color:#e28b78;background:#482c32}
 .quiz-feedback{margin:20px 0 12px;padding:14px 16px;border-radius:12px;background:#332f22;color:#f6df9b;line-height:1.7}
 @media(max-width:620px){.quiz-topline{align-items:flex-start;flex-direction:column}.quiz-answers{grid-template-columns:1fr}.quiz-answer{min-height:56px}}
+
+/* Shared photo presentation: phone sends, TV displays one image at a time. */
+.photo-tools{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#172538}
+.photo-tools h3{margin:0 0 8px}
+.photo-tools button{width:100%;margin-top:14px}
+.photo-tools progress{display:block;width:100%;height:12px;margin-top:14px;accent-color:var(--accent)}
+.photo-presentation{position:fixed;inset:0;z-index:20;background:#05080d;display:flex;flex-direction:column;padding:16px;gap:12px}
+.photo-presentation-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.photo-presentation-top button{min-height:42px}
+.photo-presentation img{display:block;flex:1;min-height:0;width:100%;height:100%;object-fit:contain}
