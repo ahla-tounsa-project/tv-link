@@ -117,6 +117,8 @@ async function startController() {
       expiryTimer = window.setTimeout(() => {
         paired = false;
         setButtonsEnabled(false);
+        photoPeer?.close(); photoPeer = null; photoChannelReady = false;
+        if (photoButton) photoButton.disabled = true;
         setStatus("انتهت مدة رمز الربط. ارجع للتلفزة وأنشئ جلسة جديدة.");
       }, remainingMs);
     }
@@ -149,7 +151,8 @@ async function startController() {
             onState: (state) => { if (state === "failed" || state === "disconnected" || state === "closed") { photoChannelReady = false; if (photoButton) photoButton.disabled = true; if (photoStatus) photoStatus.textContent = "اتصال الصور موش متاح حالياً."; } },
             onError: (error) => { console.error("TV LINK photo channel:", error); if (photoStatus) photoStatus.textContent = error.message || "تعذّر الاتصال بالصور."; }
           });
-          photoPeer = peer;
+          if (!paired) peer.close();
+          else photoPeer = peer;
           photoPeerStarting = false;
         }).catch((error) => { photoPeerStarting = false; console.error(error); if (photoStatus) photoStatus.textContent = "تعذّر تجهيز اتصال الصور. أعد الربط."; });
       }
