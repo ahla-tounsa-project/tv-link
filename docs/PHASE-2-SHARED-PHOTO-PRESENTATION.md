@@ -52,7 +52,7 @@ Why:
 - Added a pure photo framing module with supported MIME metadata checks, a 1.5 MiB cap, 16 KiB chunks, and strict ordered reconstruction.
 - Added automated tests for supported/unsupported types, size boundaries, chunk round-trip, missing chunks, duplicate/reordered chunks, and malformed chunk lengths.
 - Registered the new module and tests in project static validation and interaction test scripts; CI now runs the interaction/photo-framing suite as well as Firebase rules tests.
-- Added dedicated Firebase Realtime Database rules under `rtcSessions/$sessionId` for one-time offer/answer records and per-sender ICE candidates. Reads and writes are scoped to the paired TV owner and approved controller; signaling shape and field sizes are bounded, ICE candidates are capped at 64 per sender, and unknown fields are rejected.
+- Added dedicated Firebase Realtime Database rules under `rtcSessions/$sessionId` for one-time offer/answer records and per-sender ICE candidates. Reads and writes are scoped to the paired TV owner and approved controller; signaling shape and field sizes are bounded, ICE candidates are limited to 64 fixed numeric slots per sender, and unknown fields are rejected.
 - Kept signaling outside the broadly readable session subtree so the phone cannot read its own ICE candidates or other signaling records unless explicitly authorized.
 - Added emulator tests for authorized offer/answer exchange, ICE candidate ownership and peer reads, strangers, pending/closed sessions, malformed/oversized payloads, duplicate descriptions, and unexpected fields. CI is currently running these tests.
 - Not yet implemented: WebRTC offer/answer/ICE client lifecycle, phone picker/resize UI, TV full-screen photo view, and device-to-device transfer.
