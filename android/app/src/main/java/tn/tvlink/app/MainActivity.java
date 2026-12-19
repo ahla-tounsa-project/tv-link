@@ -67,8 +67,14 @@ public final class MainActivity extends Activity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK && webView != null && webView.canGoBack()) {
-            webView.goBack();
+        if (keyCode == KeyEvent.KEYCODE_BACK && webView != null) {
+            // Android TV sends BACK to the Activity; forward it to the web UI
+            // so the current TV LINK screen can handle Back/Escape itself.
+            webView.evaluateJavascript(
+                "document.dispatchEvent(new KeyboardEvent('keydown'," +
+                "{key:'Escape',bubbles:true,cancelable:true}));",
+                null
+            );
             return true;
         }
         return super.onKeyDown(keyCode, event);
