@@ -68,9 +68,9 @@
           },
           "ice": {
             "$senderUid": {
-              ".read": "auth != null && data.parent().parent().child('status').val() === 'paired' && ((data.parent().parent().child('ownerUid').val() === auth.uid && data.parent().parent().child('controllerUid').val() === $senderUid) || (data.parent().parent().child('controllerUid').val() === auth.uid && data.parent().parent().child('ownerUid').val() === $senderUid))",
+              ".read": "auth != null && data.parent().parent().parent().child('status').val() === 'paired' && ((data.parent().parent().parent().child('ownerUid').val() === auth.uid && data.parent().parent().parent().child('controllerUid').val() === $senderUid) || (data.parent().parent().parent().child('controllerUid').val() === auth.uid && data.parent().parent().parent().child('ownerUid').val() === $senderUid))",
               "$candidateId": {
-                ".write": "auth != null && auth.uid === $senderUid && newData.exists() && !data.exists() && data.parent().parent().parent().child('status').val() === 'paired' && (data.parent().parent().parent().child('ownerUid').val() === auth.uid || data.parent().parent().parent().child('controllerUid').val() === auth.uid) && $candidateId.matches(/^[A-Za-z0-9_-]{1,80}$/)",
+                ".write": "auth != null && auth.uid === $senderUid && newData.exists() && !data.exists() && data.parent().parent().parent().parent().child('status').val() === 'paired' && (data.parent().parent().parent().parent().child('ownerUid').val() === auth.uid || data.parent().parent().parent().parent().child('controllerUid').val() === auth.uid) && $candidateId.matches(/^[A-Za-z0-9_-]{1,80}$/)",
                 ".validate": "newData.hasChildren(['candidate', 'sdpMid', 'sdpMLineIndex'])",
                 "candidate": {
                   ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2048"
