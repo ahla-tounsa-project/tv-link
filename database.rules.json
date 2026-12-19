@@ -92,7 +92,8 @@
         },
         "$other": {
           ".validate": false
-        }
+        },
+        ".write": "auth != null && $sessionId.matches(/^[A-Za-z0-9_-]{32,64}$/) && !newData.exists() && root.child('sessions').child($sessionId).child('ownerUid').val() === auth.uid && (root.child('sessions').child($sessionId).child('status').val() === 'paired' || root.child('sessions').child($sessionId).child('status').val() === 'closed')"
       }
     }
   }
