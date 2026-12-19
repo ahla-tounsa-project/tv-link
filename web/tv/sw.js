@@ -1,10 +1,10 @@
-const CACHE_NAME = "tv-link-tv-shell-v3";
+const CACHE_NAME = "tv-link-tv-shell-v4";
 const SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "../shared/style.css?v=20261219-1",
-  "../shared/tv.js?v=20261219-1",
+  "../shared/style.css?v=20261219-2",
+  "../shared/tv.js?v=20261219-2",
   "../shared/pwa.js",
   "../shared/icon.svg"
 ];
