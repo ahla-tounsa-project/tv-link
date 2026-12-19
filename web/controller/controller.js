@@ -69,6 +69,8 @@ async function startController() {
   onValue(sessionRef, (snapshot) => {
     if (!snapshot.exists()) {
       paired = false;
+      photoPeer?.close(); photoPeer = null; photoChannelReady = false;
+      if (photoButton) photoButton.disabled = true;
       setButtonsEnabled(false);
       if (countdownInterval !== null) window.clearInterval(countdownInterval);
       setStatus("جلسة الربط لم تعد موجودة.");
@@ -84,6 +86,8 @@ async function startController() {
       if (countdownInterval !== null) window.clearInterval(countdownInterval);
       setStatus("انتهت مدة جلسة الربط. ارجع للتلفزة وأنشئ جلسة جديدة.");
       if (expiryTimer !== null) window.clearTimeout(expiryTimer);
+      photoPeer?.close(); photoPeer = null; photoChannelReady = false;
+      if (photoButton) photoButton.disabled = true;
       return;
     }
 
