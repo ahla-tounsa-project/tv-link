@@ -27,3 +27,23 @@ test("unknown commands and invalid positions are safe", () => {
   assert.equal(moveQuizSelection(-1, "left"), 0);
   assert.equal(moveQuizSelection(4, "right"), 0);
 });
+
+
+test("maps Android TV directional and select keys", async () => {
+  const { mapTvRemoteKey } = await import("../web/shared/quiz-navigation.js");
+  assert.equal(mapTvRemoteKey("ArrowUp"), "up");
+  assert.equal(mapTvRemoteKey("ArrowDown"), "down");
+  assert.equal(mapTvRemoteKey("ArrowLeft"), "left");
+  assert.equal(mapTvRemoteKey("ArrowRight"), "right");
+  assert.equal(mapTvRemoteKey("Enter"), "select");
+  assert.equal(mapTvRemoteKey("", 23), "select");
+});
+
+test("maps TV back and home keys and ignores unknown keys", async () => {
+  const { mapTvRemoteKey } = await import("../web/shared/quiz-navigation.js");
+  assert.equal(mapTvRemoteKey("Escape"), "back");
+  assert.equal(mapTvRemoteKey("", 4), "back");
+  assert.equal(mapTvRemoteKey("Home"), "home");
+  assert.equal(mapTvRemoteKey("PageDown"), "next");
+  assert.equal(mapTvRemoteKey("Unidentified", 0), null);
+});
