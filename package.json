@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:quiz": "node --test tests/quiz-navigation.test.mjs",
     "test:rules": "firebase emulators:exec --only database --project tv-link-rules-test \"node --test tests/database.rules.test.mjs\""
   },
   "devDependencies": {
