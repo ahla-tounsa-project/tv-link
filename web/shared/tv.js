@@ -1,6 +1,7 @@
 // TV LINK TV-side pairing client and phone-driven home navigation.
 // Live pairing is enabled only after the owner confirmed deployment of reviewed rules.
 import { PAIRING_ENABLED, SESSION_LIFETIME_MS } from "./pairing-config.js";
+import { moveQuizSelection } from "./quiz-navigation.js";
 
 const message = document.getElementById("tv-message");
 const title = document.getElementById("tv-title");
@@ -127,10 +128,9 @@ function handleRemoteCommand(action) {
       if (action === "select" || action === "start" || action === "next") startQuiz();
       return;
     }
-    if (!quiz.answered && action === "left") quiz.selected = Math.max(0, quiz.selected - 1);
-    else if (!quiz.answered && action === "right") quiz.selected = Math.min(3, quiz.selected + 1);
-    else if (!quiz.answered && action === "up") quiz.selected = Math.max(0, quiz.selected - 2);
-    else if (!quiz.answered && action === "down") quiz.selected = Math.min(3, quiz.selected + 2);
+    if (!quiz.answered && ["left", "right", "up", "down"].includes(action)) {
+      quiz.selected = moveQuizSelection(quiz.selected, action);
+    }
     else if (action === "select" || action === "start") answerQuiz();
     else if (action === "next") advanceQuiz();
     renderQuiz();
